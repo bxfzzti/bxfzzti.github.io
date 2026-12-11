@@ -1,38 +1,33 @@
-# dayai.vip · 实用工具与 AI 产品主页
+# dayai.vip · 顺手好用的免费小工具
 
-把生活与工作里的具体问题，做成顺手好用的工具与 AI Skills。
+不用注册、没有广告，点开直接解决生活与工作里的具体麻烦事。
 
-- **主站地址**：[https://dayai.vip](https://dayai.vip)（Cloudflare Workers 全球边缘部署）
-- **GitHub Pages 镜像**：[https://bxfzzti.github.io/](https://bxfzzti.github.io/)
+- **主站**：[https://dayai.vip](https://dayai.vip)
+- **GitHub Pages 同步镜像**：[https://bxfzzti.github.io/](https://bxfzzti.github.io/)
 
-## 收录项目（共 8 个公开项目）
+## 工具一览（按使用方式分组）
 
-### dayai.vip 核心产品（5 个）
-- **[LanDesk](https://desk.dayai.vip)** — 开源免费的 Mac 局域网原生远程桌面（Mac / Windows 双端主控 · 60fps 硬解 · TLS 1.2）
-- **[房贷现金流计算器](https://home.dayai.vip)** — 房贷试算与 36 个月家庭现金流压力测试（网页版 + 微信小程序 + AI Skill）
-- **[WiFidoctor](https://speedtest.dayai.vip)** — 多线国内 CDN 实时测速工作台 + 6 大品牌路由器/Wi-Fi 调优闭环
-- **[一页纸简历](https://resume.dayai.vip)** — 面向 5 年以上中高阶求职者的事实审计简历工作台与开源 AI Skill
-- **[iOS GPS 定位工作台](https://gps.dayai.vip)** — 轻量化本地驱动的 iPhone 虚拟定位工作台（0 后台常驻 · 60 秒空闲自动退出）
+### 打开网页就能用（4 个）
+- **[房贷现金流计算器](https://home.dayai.vip)** — 算清每月还多少、买完手里还剩多少钱、遇到变故能撑多久（网页版 + 微信小程序 + AI 深度规划）
+- **[家里网速慢 · 测速与调优](https://speedtest.dayai.vip)** — 3 秒测出网慢怪谁，再按 6 大品牌路由器指引一步步调快
+- **[一页纸简历](https://resume.dayai.vip)** — 面向工作 5 年以上求职者，先挑硬伤再逐句精简，绝不瞎编经历，导出 PDF / Word
+- **[团队抽签](https://bxfzzti.github.io/team-lottery-web/)** — 粘贴名单 3 秒抽发言人、抽小组或排顺序，支持现场大字投屏
 
-### 更多开源工具与 AI Skills（3 个）
-- **[团队抽签](https://bxfzzti.github.io/team-lottery-web/)** — 会议发言、分组抽人与投屏随机抽签
-- **[内容创作流](https://github.com/bxfzzti/content-pipeline)** — 从素材、选题、定调到成稿体检的 AI Skill
-- **[搜索路由](https://github.com/bxfzzti/web-search-router)** — 教 AI 选对搜索与网页读取工具的规则 Skill
+### 配合电脑使用（2 个）
+- **[局域网远程控 Mac（LanDesk）](https://desk.dayai.vip)** — Mac 与 Windows（1.1 MB 单文件）局域网免费直连控 Mac，60 帧流畅加密不登录
+- **[iPhone 定位调试（iOS GPS）](https://gps.dayai.vip)** — 电脑浏览器地图点一下就能调试 iPhone 定位，国内不偏移，用完 60 秒自动退出 0 后台
 
-## 本地构建与预览
+### 复制一句话发给 AI 用（2 个）
+- **[写文章防 AI 水文（内容创作流）](https://github.com/bxfzzti/content-pipeline)** — 从找带出处的选题、对齐角度到成稿体检的完整 AI 写作流程
+- **[让 AI 查资料少瞎编（搜索路由）](https://github.com/bxfzzti/web-search-router)** — 教 AI 选对搜索和读网页工具，读不到直说绝不硬编
+
+## 本地预览与部署
 
 ```bash
-node build.mjs
-node verify.mjs
+# 本地构建与校验
+node build.mjs && node verify.mjs
 python3 -m http.server 8780 --directory dist
-```
 
-## Cloudflare Workers 部署（`dayai.vip`）
-
-```bash
-cd cloudflare
-cp cloudflare.config.example.ts cloudflare.config.ts
-# 填入你的 Cloudflare Account ID
-npm install
-npm run deploy
+# 部署到 Cloudflare Workers（dayai.vip）
+cd cloudflare && npm run deploy
 ```

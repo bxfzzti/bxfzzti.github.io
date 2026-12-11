@@ -14,7 +14,7 @@ function applyFilter(key) {
     btn.setAttribute("aria-pressed", String(btn.dataset.filter === key));
   }
   const status = document.getElementById("filter-status");
-  if (status) status.textContent = `当前显示 ${visibleCount} 个项目`;
+  if (status) status.textContent = `当前显示 ${visibleCount} 个工具`;
 }
 
 for (const btn of document.querySelectorAll("[data-filter]")) {

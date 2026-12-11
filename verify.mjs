@@ -74,17 +74,10 @@ for (const file of files.filter((f) => f.endsWith(".html"))) {
   }
 }
 
-assert.equal(projects.length, 8, "Expected 8 public projects");
-assert.equal(
-  projects.filter((p) => p.group === "flagship").length,
-  5,
-  "Expected 5 dayai.vip flagship products",
-);
-assert.equal(
-  projects.filter((p) => p.group === "open").length,
-  3,
-  "Expected 3 additional open tools/skills",
-);
+assert.equal(projects.length, 8, "Expected 8 public tools/guides");
+assert.equal(projects.filter((p) => p.group === "web").length, 4, "Expected 4 web tools");
+assert.equal(projects.filter((p) => p.group === "desktop").length, 2, "Expected 2 desktop/device tools");
+assert.equal(projects.filter((p) => p.group === "ai").length, 2, "Expected 2 AI workflow guides");
 
 const gps = projects.find((p) => p.id === "ios-gps");
 assert(
@@ -105,5 +98,5 @@ await stat(join(root, "robots.txt"));
 await stat(join(root, "sitemap.xml"));
 
 console.log(
-  `PASS: ${projects.length} project pages + index + 404, ${checkedLinks} local links/assets verified against strict host & repo allowlists.`,
+  `PASS: ${projects.length} user-first tool pages + index + 404, ${checkedLinks} local links/assets verified against strict allowlists.`,
 );
