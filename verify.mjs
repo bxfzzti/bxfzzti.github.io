@@ -1,18 +1,109 @@
-import {readFile,readdir,stat} from 'node:fs/promises';
-import {resolve,dirname,join} from 'node:path';
-import {projects} from './projects.mjs';
-import assert from 'node:assert/strict';
-const root=resolve('dist');
-async function walk(dir){let files=[];for(const item of await readdir(dir,{withFileTypes:true})){const p=join(dir,item.name);files.push(...(item.isDirectory()?await walk(p):[p]));}return files;}
-const files=await walk(root);let checked=0;
-for(const file of files.filter(f=>f.endsWith('.html'))){const html=await readFile(file,'utf8');assert.match(html,/<title>[^<]+<\/title>/);assert.match(html,/name="viewport"/);assert(!html.includes('/Users/'));assert(!html.includes('localhost:'));
- for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)){const url=match[1];if(url.startsWith('https://'))continue;assert(!url.includes(':'),'Unexpected protocol: '+url);const path=url.split('#')[0];if(!path)continue;let target=resolve(dirname(file),path);assert(target.startsWith(root));if((await stat(target)).isDirectory())target=join(target,'index.html');await stat(target);checked++;}
+import { readFile, readdir, stat } from "node:fs/promises";
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { projects } from "./projects.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "dist");
+
+const ALLOWED_DAYAI_HOSTS = new Set([
+  "dayai.vip",
+  "desk.dayai.vip",
+  "home.dayai.vip",
+  "speedtest.dayai.vip",
+  "resume.dayai.vip",
+  "gps.dayai.vip",
+]);
+
+const ALLOWED_GITHUB_REPOS = new Set([
+  "LanDesk",
+  "home",
+  "WiFidoctor",
+  "one-page-resume-editor-skill",
+  "team-lottery-web",
+  "content-pipeline",
+  "web-search-router",
+  "codex-auto-resume",
+  "hangzhou_house_knowledge",
+]);
+
+async function walk(dir) {
+  const files = [];
+  for (const item of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, item.name);
+    files.push(...(item.isDirectory() ? await walk(p) : [p]));
+  }
+  return files;
 }
-assert.equal(projects.length,7);
-assert.equal(projects.filter(p=>p.kind==='tool').length,2);
-assert.equal(projects.filter(p=>p.kind==='skill').length,4);
-assert.equal(projects.filter(p=>p.kind==='private').length,1);
-assert(projects.some(p=>p.id==='home-network'));
-for(const p of projects.filter(p=>p.kind==='private')){assert.equal(p.repo,undefined);assert.equal(p.url,undefined);assert.equal(p.prompt,undefined);}
-const index=await readFile(join(root,'index.html'),'utf8');for(const parent of ['progressrdx','houshanren'])assert(index.includes(parent));
-console.log(`PASS: ${projects.length+1} pages, ${checked} local links/assets, private project has no repository or live entry, forks attributed.`);
+
+const files = await walk(root);
+let checkedLinks = 0;
+
+for (const file of files.filter((f) => f.endsWith(".html"))) {
+  const html = await readFile(file, "utf8");
+  assert.match(html, /<title>[^<]+<\/title>/, `Missing title in ${file}`);
+  assert.match(html, /name="viewport"/, `Missing viewport in ${file}`);
+  assert(!html.includes("/Users/"), `Local absolute path leaked in ${file}`);
+  assert(!html.includes("localhost:"), `Localhost URL leaked in ${file}`);
+
+  for (const match of html.matchAll(/(?:[a-z0-9-]+\.)*dayai\.vip/gi)) {
+    const host = match[0].toLowerCase();
+    assert(ALLOWED_DAYAI_HOSTS.has(host), `Unlisted dayai.vip host "${host}" in ${file}`);
+  }
+
+  for (const match of html.matchAll(/https:\/\/github\.com\/bxfzzti\/([A-Za-z0-9_.-]+)/g)) {
+    const repo = match[1];
+    assert(ALLOWED_GITHUB_REPOS.has(repo), `Unlisted GitHub repo "${repo}" in ${file}`);
+  }
+
+  for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url = match[1];
+    if (url.startsWith("https://")) continue;
+    assert(!url.includes(":"), `Unexpected protocol in ${file}: ${url}`);
+    const pathPart = url.split("#")[0];
+    if (!pathPart) continue;
+    let target = pathPart.startsWith("/")
+      ? join(root, pathPart)
+      : resolve(dirname(file), pathPart);
+    assert(target.startsWith(root), `Path escapes dist in ${file}: ${url}`);
+    if ((await stat(target)).isDirectory()) {
+      target = join(target, "index.html");
+    }
+    await stat(target);
+    checkedLinks++;
+  }
+}
+
+assert.equal(projects.length, 8, "Expected 8 public projects");
+assert.equal(
+  projects.filter((p) => p.group === "flagship").length,
+  5,
+  "Expected 5 dayai.vip flagship products",
+);
+assert.equal(
+  projects.filter((p) => p.group === "open").length,
+  3,
+  "Expected 3 additional open tools/skills",
+);
+
+const gps = projects.find((p) => p.id === "ios-gps");
+assert(
+  gps && gps.url === "https://gps.dayai.vip" && gps.repo === undefined,
+  "gps.dayai.vip must remain public-site only without a repo link",
+);
+
+const indexHtml = await readFile(join(root, "index.html"), "utf8");
+for (const host of ALLOWED_DAYAI_HOSTS) {
+  assert(indexHtml.includes(`https://${host}`), `Missing expected URL https://${host}`);
+}
+for (const parent of ["progressrdx", "houshanren"]) {
+  assert(indexHtml.includes(parent), `Missing fork upstream attribution: ${parent}`);
+}
+
+await stat(join(root, "404.html"));
+await stat(join(root, "robots.txt"));
+await stat(join(root, "sitemap.xml"));
+
+console.log(
+  `PASS: ${projects.length} project pages + index + 404, ${checkedLinks} local links/assets verified against strict host & repo allowlists.`,
+);

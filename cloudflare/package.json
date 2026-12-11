@@ -1,0 +1,22 @@
+{
+  "name": "dayai-vip-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node ../build.mjs --worker-bundle src/site-bundle.generated.ts && node ../verify.mjs",
+    "dev": "npm run sync && cf dev",
+    "build": "npm run sync && cf build",
+    "deploy": "npm run sync && cf deploy",
+    "typecheck": "npm run sync && tsc --noEmit",
+    "test": "npm run sync && vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.1",
+    "@cloudflare/workers-types": "5.20261208.1",
+    "cf": "1.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "3.2.7"
+  }
+}

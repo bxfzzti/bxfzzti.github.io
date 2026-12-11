@@ -1,3 +1,8 @@
 dist/
 .DS_Store
 node_modules/
+cloudflare/cloudflare.config.ts
+cloudflare/node_modules/
+cloudflare/dist/
+cloudflare/.cloudflare/
+cloudflare/src/site-bundle.generated.ts
