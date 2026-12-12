@@ -12,265 +12,284 @@ export const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const groups = [
-  {
-    key: "web",
-    anchor: "web-tools",
-    badge: "打开网页就能用",
-    title: "点开浏览器，现在就能动手",
-    desc: "不用下载、不用注册，打开就能算房贷、测网速、改简历、开会抽签。",
-  },
-  {
-    key: "desktop",
-    anchor: "desktop-tools",
-    badge: "配合电脑使用",
-    title: "连另一台电脑或连 iPhone 时用",
-    desc: "轻量不占后台、不弹广告，专为远程控 Mac 和 iPhone 定位调试准备。",
-  },
-  {
-    key: "ai",
-    anchor: "ai-tools",
-    badge: "发给你的 AI 直接用",
-    title: "复制一句话，让 AI 按好方法帮你干活",
-    desc: "不用自己琢磨复杂提示词，点「一键复制给 AI」发给 Antigravity、Claude、Codex 或 Cursor 即可上手。",
-  },
-];
-
-function header(home = "./", prefix = "./") {
-  return `<header class="glass-nav"><div class="nav-inner"><a class="brand" href="${home}"><img class="brand-icon" src="${prefix}assets/icon.svg" alt="${esc(siteMeta.brand)}" width="28" height="28"><span>${esc(siteMeta.brand)}</span><span class="brand-sep">·</span><span class="brand-sub">${esc(siteMeta.tagline)}</span></a><nav class="nav-links" aria-label="快速导航"><a href="${home}#web-tools">网页直接用</a><a href="${home}#desktop-tools">电脑连设备</a><a href="${home}#ai-tools">发给 AI 用</a><a class="nav-pill" href="${home}#faq">放心用说明</a></nav></div></header>`;
+function globalNav(home = "./", prefix = "./", darkBar = true) {
+  const navItems = projects
+    .map((p) => {
+      const href = home === "./" ? `#${p.id}` : `${home}projects/${p.id}/`;
+      return `<a href="${href}">${esc(p.navLabel)}</a>`;
+    })
+    .join("");
+  return `<header class="apple-nav${darkBar ? " is-dark" : ""}">
+    <div class="apple-nav-inner">
+      <a class="apple-brand" href="${home}" aria-label="${esc(siteMeta.brand)} 首页">
+        <img src="${prefix}assets/icon.svg" alt="" width="20" height="20">
+        <span>${esc(siteMeta.brand)}</span>
+      </a>
+      <nav class="apple-nav-links" aria-label="全部产品">${navItems}</nav>
+      <a class="apple-nav-extra" href="${home}#notes">使用说明</a>
+    </div>
+  </header>`;
 }
 
-function footer(home = "./") {
-  const quickLinks = projects
-    .filter((p) => p.group !== "ai")
+function appleFooter(home = "./") {
+  const colWeb = projects
+    .filter((p) => p.category === "web")
+    .map((p) => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a></li>`)
+    .join("");
+  const colDesktop = projects
+    .filter((p) => p.category === "desktop")
+    .map((p) => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a></li>`)
+    .join("");
+  const colAI = projects
+    .filter((p) => p.category === "ai")
+    .map((p) => {
+      const detailHref = home === "./" ? `projects/${p.id}/` : `${home}projects/${p.id}/`;
+      return `<li><a href="${detailHref}">${esc(p.name)}</a></li>`;
+    })
+    .join("");
+  const colDetail = projects
+    .slice(0, 4)
+    .map((p) => {
+      const detailHref = home === "./" ? `projects/${p.id}/` : `${home}projects/${p.id}/`;
+      return `<li><a href="${detailHref}">${esc(p.name)} 详情</a></li>`;
+    })
+    .join("");
+  const forkLinks = forks
     .map(
-      (p) =>
-        `<a href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.scene)}</a>`,
+      (f) =>
+        `<a href="${f.repo}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a>（上游：<a href="${f.upstreamUrl}" target="_blank" rel="noopener noreferrer">${esc(f.upstreamName)}</a>）`,
     )
-    .join("");
-  return `<footer class="footer"><div class="footer-inner"><span><a href="${home}">${esc(siteMeta.brand)}</a> · 顺手好用的工具箱 · 无广告 · 隐私留在本地</span><div class="footer-links">${quickLinks}<a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">开源代码 ↗</a></div></div></footer>`;
+    .join(" · ");
+
+  return `<footer class="apple-footer" id="notes">
+    <div class="apple-footer-inner">
+      <section class="footnotes" aria-label="使用与隐私说明">
+        <ol>
+          <li>无需注册账号，全站不含第三方广告与流量追踪脚本；房贷现金流计算器、WiFidoctor、一页纸简历与团队抽签点开浏览器即可直接使用。</li>
+          <li>隐私优先：你的房贷金额、抽签名单、局域网远程画面与 iPhone USB 定位通信均留在你自己的设备或局域网本地，不会上传云端保存。</li>
+          <li>费用透明：除 iOS GPS 定位工作台提供每周 1 次免费体验（5 分钟）、超出按次 ¥0.99 用于覆盖边缘服务成本外，其余工具全部免费。</li>
+          <li>代码透明：主力产品开源托管于 <a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">GitHub</a>，随时可自行审阅或部署；延伸开源学习 Fork 保留原作者归属：${forkLinks}。</li>
+        </ol>
+      </section>
+      <div class="footer-cols">
+        <div>
+          <h3>网页直接用</h3>
+          <ul>${colWeb}</ul>
+        </div>
+        <div>
+          <h3>电脑连设备</h3>
+          <ul>${colDesktop}</ul>
+        </div>
+        <div>
+          <h3>发给 AI 用</h3>
+          <ul>${colAI}</ul>
+        </div>
+        <div>
+          <h3>了解更多</h3>
+          <ul>${colDetail}<li><a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">GitHub 开源主页 ↗</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>${esc(siteMeta.brand)} · 顺手好用的工具，打开即用。</span>
+        <span>无广告 · 免注册 · 隐私留在本地</span>
+      </div>
+    </div>
+  </footer>`;
 }
 
-function shell({ title, description, body, prefix = "./", canonicalPath = "/" }) {
+function shell({ title, description, body, prefix = "./", canonicalPath = "/", themeColor = "#161617" }) {
   const canonicalUrl = `${siteMeta.canonicalOrigin}${canonicalPath}`;
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f5f7"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="${prefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${prefix}assets/styles.css"></head><body>${body}<script src="${prefix}assets/app.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${themeColor}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="${prefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${prefix}assets/styles.css"></head><body>${body}<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div><script src="${prefix}assets/app.js" defer></script></body></html>`;
 }
 
-function visual(p) {
-  return `<div class="visual ${p.tone}" aria-label="${esc(p.name)}功能示意"><div class="mock-window"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i><span>${esc(p.windowTitle)}</span></div><div class="mock-content">${p.visual.trim()}</div></div></div>`;
+function actionPair(p, isDetail = false) {
+  const isAI = p.category === "ai";
+  const primaryBtn = isAI
+    ? `<button class="ap-btn ap-btn-solid" type="button" data-copy-text="${esc(p.prompt)}">${esc(p.ctaLabel)}</button>`
+    : `<a class="ap-btn ap-btn-solid" href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.ctaLabel)}</a>`;
+  const secondaryBtn = isDetail
+    ? p.repo
+      ? `<a class="ap-btn ap-btn-outline" href="https://github.com/bxfzzti/${p.repo}" target="_blank" rel="noopener noreferrer">查看开源代码</a>`
+      : `<a class="ap-btn ap-btn-outline" href="#start">查看上手步骤</a>`
+    : `<a class="ap-btn ap-btn-outline" href="projects/${p.id}/">进一步了解</a>`;
+  return `<div class="ap-cta-row">${primaryBtn}${secondaryBtn}</div>`;
 }
 
-function card(p) {
-  const isPureAI = p.group === "ai";
-  const primaryAction = isPureAI
-    ? `<button class="card-btn primary" type="button" data-copy-text="${esc(p.prompt)}">${esc(p.ctaLabel)}</button>`
-    : `<a class="card-btn primary" href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.ctaLabel)} ↗</a>`;
+function buildHeroUnit(p, isFirst = false) {
+  const Heading = isFirst ? "h1" : "h2";
+  return `<section class="hero-unit theme-${p.theme} ${p.stageClass}" id="${p.id}">
+    <div class="unit-copy">
+      <${Heading} class="unit-title">${esc(p.name)}</${Heading}>
+      <p class="unit-sub">${esc(p.heroSub)}</p>
+      <p class="unit-note">${esc(p.heroNote)}</p>
+      ${actionPair(p)}
+    </div>
+    <div class="unit-stage">${p.artwork.trim()}</div>
+  </section>`;
+}
 
-  const chips = (p.chips || [])
-    .map((c) => `<span>${esc(c)}</span>`)
-    .join("");
-
-  return `<article class="project-card" id="card-${p.id}" data-tags="${esc(p.tags.join(" "))}"><a class="card-art" href="projects/${p.id}/" aria-label="查看${esc(p.name)}怎么用">${visual(p)}</a><div class="card-copy"><div class="card-meta"><span class="card-scene">${esc(p.scene)}</span><span class="status ${p.statusTone}">${esc(p.status)}</span></div><h3><a href="projects/${p.id}/">${esc(p.name)}</a></h3><p class="pain-line">${esc(p.pain)}</p><p class="card-summary">${esc(p.summary)}</p>${chips ? `<div class="card-chips">${chips}</div>` : ""}<div class="card-links">${primaryAction}<a class="card-more" href="projects/${p.id}/">详细怎么用 →</a></div><p class="inline-copy-status" role="status" aria-live="polite"></p></div></article>`;
+function buildTileUnit(p) {
+  return `<article class="promo-tile theme-${p.theme} ${p.stageClass}" id="${p.id}">
+    <div class="tile-copy">
+      <h2 class="tile-title">${esc(p.name)}</h2>
+      <p class="tile-sub">${esc(p.heroSub)}</p>
+      <p class="tile-note">${esc(p.heroNote)}</p>
+      ${actionPair(p)}
+    </div>
+    <div class="tile-stage">${p.artwork.trim()}</div>
+  </article>`;
 }
 
 function buildIndex() {
-  const counts = {
-    all: projects.length,
-    web: projects.filter((p) => p.tags.includes("web")).length,
-    desktop: projects.filter((p) => p.tags.includes("desktop")).length,
-    skill: projects.filter((p) => p.tags.includes("skill")).length,
-  };
-
-  const quickPills = projects
-    .map(
-      (p) =>
-        `<a class="quick-pill" href="#card-${p.id}"><span class="pill-icon ${p.tone}">${p.symbol}</span>${esc(p.scene)}</a>`,
-    )
-    .join("");
-
-  const sections = groups
-    .map((g) => {
-      const list = projects.filter((p) => p.group === g.key);
-      return `<div class="group-block" id="${g.anchor}" data-group="${g.key}"><div class="group-head"><div><span class="group-badge ${g.key}">${g.badge}</span><h2>${g.title} <small>${list.length} 个</small></h2></div><p>${g.desc}</p></div><div class="project-grid">${list.map(card).join("")}</div></div>`;
-    })
-    .join("");
-
-  const forkList = forks
-    .map(
-      (f) =>
-        `<li><a href="${f.repo}" target="_blank" rel="noopener noreferrer">${esc(f.name)} ↗</a> <span class="muted">（${esc(f.note)} · 原作者：<a href="${f.upstreamUrl}" target="_blank" rel="noopener noreferrer">${esc(f.upstreamName)}</a>）</span></li>`,
-    )
-    .join("");
+  const heroes = projects.filter((p) => p.layout === "hero");
+  const tiles = projects.filter((p) => p.layout === "tile");
 
   const body =
-    header("./", "./") +
-    `<main>
-      <div class="hero-wrap">
-        <section class="hero">
-          <p class="eyebrow"><span class="live-dot"></span> 不用注册 · 没有广告 · 点开直接解决麻烦事</p>
-          <h1>手头正卡在什么事上？<br><span>拿个顺手工具直接搞定。</span></h1>
-          <p class="hero-desc">算房贷和买后余钱、查家里网速为什么慢、改一页纸简历、开会公平抽签、在家远程控另一台 Mac、调试 iPhone 定位——<strong>点下面你现在需要的场景，直接上手用。</strong></p>
-          <div class="quick-pills" aria-label="选一个你现在要做的事">${quickPills}</div>
-        </section>
-      </div>
-      <section class="section projects-section" id="tools">
-        <div class="filters-bar">
-          <div class="filters" role="group" aria-label="按使用方式筛选">
-            <button type="button" aria-pressed="true" data-filter="all">全部工具 <b>${counts.all}</b></button>
-            <button type="button" aria-pressed="false" data-filter="web">打开网页就能用 <b>${counts.web}</b></button>
-            <button type="button" aria-pressed="false" data-filter="desktop">配合电脑使用 <b>${counts.desktop}</b></button>
-            <button type="button" aria-pressed="false" data-filter="skill">支持发给 AI 用 <b>${counts.skill}</b></button>
-          </div>
-          <p id="filter-status" class="filter-hint" role="status" aria-live="polite">当前显示 ${counts.all} 个工具</p>
-        </div>
-        ${sections}
-      </section>
-      <section class="section faq-section" id="faq">
-        <div class="faq-head">
-          <h2>用之前，你可能最关心的 3 件事</h2>
-        </div>
-        <div class="faq-grid">
-          <article class="faq-card">
-            <div class="faq-icon" aria-hidden="true">⚡</div>
-            <h3>需要注册账号或填手机号吗？</h3>
-            <p>不需要。网页工具打开就能直接算、直接测、直接抽；下载类工具也是点开即用，不弹登录墙，不塞推广弹窗。</p>
-          </article>
-          <article class="faq-card">
-            <div class="faq-icon" aria-hidden="true">🔒</div>
-            <h3>我填的金额、名单和设备数据安全吗？</h3>
-            <p>你的房贷金额、抽签名单、局域网画面和 iPhone 数据线通信都留在你自己的电脑或浏览器本地，不会偷偷上传云端保存。</p>
-          </article>
-          <article class="faq-card">
-            <div class="faq-icon" aria-hidden="true">♡</div>
-            <h3>这些工具收不收费？</h3>
-            <p>没有第三方广告，绝大多数工具完全免费且代码开源（iPhone 定位调试每周可免费体验 1 次，超出按次 ¥0.99 覆盖服务器成本）。</p>
-          </article>
-        </div>
-        <details class="more-box">
-          <summary>想查看开源源码或致谢说明？点这里展开</summary>
-          <div class="more-inner">
-            <div class="more-col">
-              <h4>代码透明，欢迎自查或自行部署</h4>
-              <p>大部分工具已在 <a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">GitHub 开源 ↗</a>，你随时可以审阅源码或部署到自己的环境；本页也不加任何第三方流量统计代码。</p>
-            </div>
-            <div class="more-col">
-              <h4>延伸开源学习仓库（保留原作者归属）</h4>
-              <ul>${forkList}</ul>
-            </div>
-          </div>
-        </details>
+    globalNav("./", "./", true) +
+    `<div class="ribbon">不用注册，没有广告。8 款顺手工具点开即用，数据留在你本地。<a href="#notes">查看隐私说明 ›</a></div>
+    <main class="storefront">
+      ${heroes.map((p, i) => buildHeroUnit(p, i === 0)).join("")}
+      <section class="promo-grid" aria-label="更多产品">
+        ${tiles.map(buildTileUnit).join("")}
       </section>
     </main>` +
-    footer("./");
+    appleFooter("./");
 
   return shell({
-    title: "dayai.vip · 顺手好用的免费小工具",
+    title: "dayai.vip · 顺手好用的工具，打开即用",
     description:
-      "不用注册、没有广告的顺手工具箱：算房贷和买后余钱、测家里网速并调快路由器、改一页纸简历、开会随机抽签、局域网远程控 Mac、调试 iPhone 定位，以及现成 AI 指令。",
+      "不用注册、没有广告的顺手工具：LanDesk 局域网远程控 Mac、房贷现金流计算器、WiFidoctor 测速与路由调优、一页纸简历、团队抽签、iOS GPS 定位工作台，以及现成 AI 指令。",
     body,
     prefix: "./",
     canonicalPath: "/",
+    themeColor: "#161617",
   });
 }
 
 function buildDetail(p) {
   const prefix = "../../";
   const home = "../../";
-  const repoUrl = p.repo ? `https://github.com/bxfzzti/${p.repo}` : null;
-  const isPureAI = p.group === "ai";
-  const primaryCall = isPureAI
-    ? `<a class="button" href="#start">一键复制给 AI <span>↓</span></a>`
-    : `<a class="button" href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.ctaLabel)} <span>↗</span></a>`;
+  const isAI = p.category === "ai";
 
-  const startCardBody = isPureAI
-    ? `<div class="start-card-header"><span>复制下面这段话，发给你的 AI 助手</span><button class="copy" type="button" data-copy="install-prompt">一键复制</button></div><pre id="install-prompt">${esc(p.prompt)}</pre><p class="copy-hint">支持 Antigravity、Claude Code、Codex、Cursor 等可读取链接的 AI 助手。</p><p class="copy-status" role="status" aria-live="polite"></p>`
-    : `<span class="product-icon ${p.tone}">${p.symbol}</span><h3>现在就能直接开始。</h3><p>不需要注册登录，也没有广告弹窗，点下面按钮就能直接用。</p><a class="button" href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.ctaLabel)} <span>↗</span></a>${
+  const subNavCta = isAI
+    ? `<button class="subnav-cta" type="button" data-copy-text="${esc(p.prompt)}">${esc(p.ctaLabel)}</button>`
+    : `<a class="subnav-cta" href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.ctaLabel)}</a>`;
+
+  const specStrip = (p.specs || [])
+    .map(([big, label]) => `<div><strong>${esc(big)}</strong><span>${esc(label)}</span></div>`)
+    .join("");
+
+  const startRight = isAI
+    ? `<div class="start-card-top"><span>复制这段话，发给你的 AI 助手</span><button class="ap-btn ap-btn-solid ap-btn-sm" type="button" data-copy="install-prompt">一键复制</button></div><pre id="install-prompt">${esc(p.prompt)}</pre><p class="start-hint">支持 Antigravity、Claude Code、Codex、Cursor 等可读取链接的 AI 助手。</p>`
+    : `<h3>现在就能开始用。</h3><p>不需要注册登录，也没有广告弹窗，直接打开即可体验。</p><a class="ap-btn ap-btn-solid" href="${p.url}" target="_blank" rel="noopener noreferrer">${esc(p.ctaLabel)} ↗</a>${
         p.prompt
-          ? `<hr class="start-divider"><div class="start-card-header"><span>也可以发给你的 AI 助手配合用</span><button class="copy" type="button" data-copy="install-prompt">一键复制</button></div>${p.promptNote ? `<p class="prompt-note">${esc(p.promptNote)}</p>` : ""}<pre id="install-prompt">${esc(p.prompt)}</pre><p class="copy-hint">粘贴发给 Antigravity、Claude Code、Codex 或 Cursor 即可。</p><p class="copy-status" role="status" aria-live="polite"></p>`
+          ? `<hr class="start-hr"><div class="start-card-top"><span>也可以发给你的 AI 助手配合用</span><button class="ap-btn ap-btn-outline ap-btn-sm" type="button" data-copy="install-prompt">复制给 AI</button></div>${p.promptNote ? `<p class="start-note">${esc(p.promptNote)}</p>` : ""}<pre id="install-prompt">${esc(p.prompt)}</pre>`
           : ""
       }`;
 
   const related = projects
-    .filter((other) => other.id !== p.id)
+    .filter((o) => o.id !== p.id)
     .slice(0, 4)
     .map(
-      (other) =>
-        `<a class="related-item" href="../${other.id}/"><span>${esc(other.scene)}</span><strong>${esc(other.name)}</strong><small>${esc(other.pain)}</small></a>`,
+      (o) =>
+        `<a class="rel-tile theme-${o.theme}" href="../${o.id}/"><strong>${esc(o.name)}</strong><span>${esc(o.heroSub)}</span><em>进一步了解 ›</em></a>`,
     )
     .join("");
 
   const body =
-    header(home, prefix) +
-    `<main class="detail">
-      <section class="detail-hero section">
-        <div class="detail-text">
-          <a class="back" href="${home}#tools">← 看看其他顺手工具</a>
-          <p class="eyebrow"><span class="live-dot"></span> ${esc(p.scene)} · ${esc(p.status)}</p>
-          <p class="product-name"><span class="product-icon ${p.tone}">${p.symbol}</span>${esc(p.name)}</p>
-          <h1>${esc(p.headline).replace("\n", "<br>")}</h1>
-          <p class="hero-desc">${esc(p.summary)}</p>
-          <div class="hero-actions">${primaryCall}${repoUrl ? `<a class="quiet-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">想看代码实现？查看开源仓库 ↗</a>` : ""}</div>
+    globalNav(home, prefix, p.theme === "dark") +
+    `<div class="product-subnav theme-${p.theme}">
+      <div class="product-subnav-inner">
+        <a class="subnav-name" href="#top">${esc(p.name)}</a>
+        <div class="subnav-right">
+          <a href="#highlights">亮点</a>
+          <a href="#start">上手步骤</a>
+          <a href="#privacy">隐私与边界</a>
+          ${subNavCta}
         </div>
-        ${visual(p)}
+      </div>
+    </div>
+    <main id="top" class="detail-page">
+      <section class="hero-unit detail-hero-unit theme-${p.theme} ${p.stageClass}">
+        <div class="unit-copy detail-copy">
+          <p class="detail-kicker">${esc(p.name)}</p>
+          <h1 class="detail-h1">${esc(p.headline).replace("\n", "<br>")}</h1>
+          <p class="detail-lead">${esc(p.summary)}</p>
+          ${actionPair(p, true)}
+        </div>
+        <div class="unit-stage">${p.artwork.trim()}</div>
       </section>
-      <section id="features" class="section feature-section">
-        <p class="eyebrow">能帮你解决什么</p>
-        <h2>用它能省下哪些麻烦？</h2>
-        <div class="feature-grid">
-          ${p.features
-            .map(
-              ([h, t], i) =>
-                `<article><span class="step-number">0${i + 1}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></article>`,
-            )
-            .join("")}
-        </div>
+      <section class="spec-band theme-${p.theme}">
+        <div class="spec-grid">${specStrip}</div>
       </section>
-      <section id="start" class="section start-section">
-        <div>
-          <p class="eyebrow">怎么上手</p>
-          <h2>跟着这 3 步就能用。</h2>
-          <ol>${p.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-        </div>
-        <div class="start-card">${startCardBody}</div>
-      </section>
-      <section class="section boundary">
-        <div>
-          <h3>用之前先说清楚</h3>
-          <p>${esc(p.boundary)}</p>
-        </div>
-        <div>
-          <h3>你的数据会不会被上传？</h3>
-          <p>${esc(p.privacy)}</p>
+      <section id="highlights" class="detail-section bg-white">
+        <div class="detail-container">
+          <p class="sec-kicker">为什么好用</p>
+          <h2 class="sec-title">用它能省下哪些麻烦。</h2>
+          <div class="bento-three">
+            ${p.features
+              .map(
+                ([h, t], idx) =>
+                  `<article class="bento-card"><span>0${idx + 1}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></article>`,
+              )
+              .join("")}
+          </div>
         </div>
       </section>
-      <section class="section related-section">
-        <h2>还有别的事要顺手解决？</h2>
-        <div class="related-grid">${related}</div>
+      <section id="start" class="detail-section bg-gray">
+        <div class="detail-container start-two">
+          <div>
+            <p class="sec-kicker">上手方式</p>
+            <h2 class="sec-title">3 步就能用起来。</h2>
+            <ol class="step-list">${p.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+          </div>
+          <div class="start-panel">${startRight}</div>
+        </div>
+      </section>
+      <section id="privacy" class="detail-section bg-white">
+        <div class="detail-container privacy-two">
+          <div>
+            <h3>用之前先说清楚</h3>
+            <p>${esc(p.boundary)}</p>
+          </div>
+          <div>
+            <h3>你的数据会不会被上传？</h3>
+            <p>${esc(p.privacy)}</p>
+          </div>
+        </div>
+      </section>
+      <section class="detail-section bg-gray">
+        <div class="detail-container">
+          <h2 class="rel-title">继续看看其他工具</h2>
+          <div class="rel-grid">${related}</div>
+        </div>
       </section>
     </main>` +
-    footer(home);
+    appleFooter(home);
 
   return shell({
-    title: `${p.name} · ${p.scene} | dayai.vip`,
+    title: `${p.name} · ${p.heroSub} | dayai.vip`,
     description: p.summary,
     body,
     prefix,
     canonicalPath: `/projects/${p.id}/`,
+    themeColor: p.theme === "dark" ? "#000000" : "#f5f5f7",
   });
 }
 
 function buildNotFound() {
   const body =
-    header("/", "/") +
-    `<main class="not-found"><p class="eyebrow">404 · 页面不存在</p><h1>没找到你要找的页面。</h1><p>链接可能已经调整，点下面直接回到首页，看看你需要哪个工具。</p><a class="button" href="/">回到工具首页 <span>→</span></a></main>` +
-    footer("/");
+    globalNav("/", "/", false) +
+    `<main class="not-found"><p class="detail-kicker">404</p><h1>你要找的页面不存在。</h1><p>链接可能已经更新，回到首页看看哪款工具正合手。</p><a class="ap-btn ap-btn-solid" href="/">回到 dayai.vip 首页</a></main>` +
+    appleFooter("/");
 
   return shell({
     title: "页面未找到 · dayai.vip",
-    description: "返回 dayai.vip 首页挑选你需要的顺手工具。",
+    description: "返回 dayai.vip 首页浏览全部顺手工具。",
     body,
     prefix: "/",
     canonicalPath: "/",
+    themeColor: "#f5f5f7",
   });
 }
 
@@ -347,4 +366,4 @@ if (bundleFlagIdx !== -1 && process.argv[bundleFlagIdx + 1]) {
   console.log(`Generated Cloudflare Worker bundle (${Object.keys(routes).length} routes) -> ${bundlePath}`);
 }
 
-console.log(`Built user-first dayai.vip + ${projects.length} tool guide pages.`);
+console.log(`Built Apple-storefront dayai.vip + ${projects.length} product pages.`);

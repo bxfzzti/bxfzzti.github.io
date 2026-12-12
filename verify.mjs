@@ -74,10 +74,9 @@ for (const file of files.filter((f) => f.endsWith(".html"))) {
   }
 }
 
-assert.equal(projects.length, 8, "Expected 8 public tools/guides");
-assert.equal(projects.filter((p) => p.group === "web").length, 4, "Expected 4 web tools");
-assert.equal(projects.filter((p) => p.group === "desktop").length, 2, "Expected 2 desktop/device tools");
-assert.equal(projects.filter((p) => p.group === "ai").length, 2, "Expected 2 AI workflow guides");
+assert.equal(projects.length, 8, "Expected 8 public products");
+assert.equal(projects.filter((p) => p.layout === "hero").length, 2, "Expected 2 full-bleed hero banners");
+assert.equal(projects.filter((p) => p.layout === "tile").length, 6, "Expected 6 promo grid tiles (2x3)");
 
 const gps = projects.find((p) => p.id === "ios-gps");
 assert(
@@ -98,5 +97,5 @@ await stat(join(root, "robots.txt"));
 await stat(join(root, "sitemap.xml"));
 
 console.log(
-  `PASS: ${projects.length} user-first tool pages + index + 404, ${checkedLinks} local links/assets verified against strict allowlists.`,
+  `PASS: Apple storefront (2 heroes + 6 tiles + 8 detail pages + 404), ${checkedLinks} local links/assets verified against strict allowlists.`,
 );
