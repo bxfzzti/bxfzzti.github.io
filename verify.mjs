@@ -75,9 +75,6 @@ for (const file of files.filter((f) => f.endsWith(".html"))) {
 }
 
 assert.equal(projects.length, 8, "Expected 8 public products");
-assert.equal(projects.filter((p) => p.layout === "hero").length, 2, "Expected 2 full-bleed hero banners");
-assert.equal(projects.filter((p) => p.layout === "tile").length, 6, "Expected 6 promo grid tiles (2x3)");
-
 const gps = projects.find((p) => p.id === "ios-gps");
 assert(
   gps && gps.url === "https://gps.dayai.vip" && gps.repo === undefined,
@@ -85,6 +82,8 @@ assert(
 );
 
 const indexHtml = await readFile(join(root, "index.html"), "utf8");
+assert.equal((indexHtml.match(/data-slide-index="/g) || []).length, 8, "Expected 8 slides in top carousel");
+assert.equal((indexHtml.match(/class="promo-tile /g) || []).length, 8, "Expected 8 concrete product tiles below carousel");
 for (const host of ALLOWED_DAYAI_HOSTS) {
   assert(indexHtml.includes(`https://${host}`), `Missing expected URL https://${host}`);
 }
@@ -97,5 +96,5 @@ await stat(join(root, "robots.txt"));
 await stat(join(root, "sitemap.xml"));
 
 console.log(
-  `PASS: Apple storefront (2 heroes + 6 tiles + 8 detail pages + 404), ${checkedLinks} local links/assets verified against strict allowlists.`,
+  `PASS: 8-slide horizontal showcase + 2x4 concrete product grid + 8 detail pages + 404, ${checkedLinks} local links/assets verified.`,
 );

@@ -12,7 +12,7 @@ export const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-function globalNav(home = "./", prefix = "./", darkBar = true) {
+function globalNav(home = "./", prefix = "./", darkBar = false) {
   const navItems = projects
     .map((p) => {
       const href = home === "./" ? `#${p.id}` : `${home}projects/${p.id}/`;
@@ -65,7 +65,7 @@ function appleFooter(home = "./") {
     <div class="apple-footer-inner">
       <section class="footnotes" aria-label="使用与隐私说明">
         <ol>
-          <li>无需注册账号，全站不含第三方广告与流量追踪脚本；房贷现金流计算器、WiFidoctor、一页纸简历与团队抽签点开浏览器即可直接使用。</li>
+          <li>无需注册账号，全站不含第三方广告与流量追踪脚本；房贷现金流、一页纸简历、WiFidoctor 与团队抽签点开浏览器即可直接使用。</li>
           <li>隐私优先：你的房贷金额、抽签名单、局域网远程画面与 iPhone USB 定位通信均留在你自己的设备或局域网本地，不会上传云端保存。</li>
           <li>费用透明：除 iOS GPS 定位工作台提供每周 1 次免费体验（5 分钟）、超出按次 ¥0.99 用于覆盖边缘服务成本外，其余工具全部免费。</li>
           <li>代码透明：主力产品开源托管于 <a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">GitHub</a>，随时可自行审阅或部署；延伸开源学习 Fork 保留原作者归属：${forkLinks}。</li>
@@ -97,12 +97,12 @@ function appleFooter(home = "./") {
   </footer>`;
 }
 
-function shell({ title, description, body, prefix = "./", canonicalPath = "/", themeColor = "#161617" }) {
+function shell({ title, description, body, prefix = "./", canonicalPath = "/", themeColor = "#f5f5f7" }) {
   const canonicalUrl = `${siteMeta.canonicalOrigin}${canonicalPath}`;
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${themeColor}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="${prefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${prefix}assets/styles.css"></head><body>${body}<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div><script src="${prefix}assets/app.js" defer></script></body></html>`;
 }
 
-function actionPair(p, isDetail = false) {
+function actionPair(p, isDetail = false, alignLeft = false) {
   const isAI = p.category === "ai";
   const primaryBtn = isAI
     ? `<button class="ap-btn ap-btn-solid" type="button" data-copy-text="${esc(p.prompt)}">${esc(p.ctaLabel)}</button>`
@@ -112,28 +112,29 @@ function actionPair(p, isDetail = false) {
       ? `<a class="ap-btn ap-btn-outline" href="https://github.com/bxfzzti/${p.repo}" target="_blank" rel="noopener noreferrer">查看开源代码</a>`
       : `<a class="ap-btn ap-btn-outline" href="#start">查看上手步骤</a>`
     : `<a class="ap-btn ap-btn-outline" href="projects/${p.id}/">进一步了解</a>`;
-  return `<div class="ap-cta-row">${primaryBtn}${secondaryBtn}</div>`;
+  return `<div class="ap-cta-row${alignLeft ? " is-left" : ""}">${primaryBtn}${secondaryBtn}</div>`;
 }
 
-function buildHeroUnit(p, isFirst = false) {
-  const Heading = isFirst ? "h1" : "h2";
-  return `<section class="hero-unit theme-${p.theme} ${p.stageClass}" id="${p.id}">
-    <div class="unit-copy">
-      <${Heading} class="unit-title">${esc(p.name)}</${Heading}>
-      <p class="unit-sub">${esc(p.heroSub)}</p>
-      <p class="unit-note">${esc(p.heroNote)}</p>
-      ${actionPair(p)}
+function buildCarouselSlide(p, idx) {
+  return `<article class="c-slide theme-${p.theme} ${p.stageClass}${idx === 0 ? " is-active" : ""}" data-slide-index="${idx}" aria-label="${esc(p.name)}">
+    <div class="c-slide-copy">
+      <p class="c-kicker">${esc(p.kicker)}</p>
+      <h2 class="c-title">${esc(p.name)}</h2>
+      <p class="c-sub">${esc(p.heroSub)}</p>
+      <p class="c-note">${esc(p.heroNote)}</p>
+      ${actionPair(p, false, true)}
     </div>
-    <div class="unit-stage">${p.artwork.trim()}</div>
-  </section>`;
+    <div class="c-slide-art">${p.artwork.trim()}</div>
+  </article>`;
 }
 
 function buildTileUnit(p) {
   return `<article class="promo-tile theme-${p.theme} ${p.stageClass}" id="${p.id}">
     <div class="tile-copy">
+      <p class="tile-kicker">${esc(p.kicker)}</p>
       <h2 class="tile-title">${esc(p.name)}</h2>
       <p class="tile-sub">${esc(p.heroSub)}</p>
-      <p class="tile-note">${esc(p.heroNote)}</p>
+      <p class="tile-intro">${esc(p.cardIntro)}</p>
       ${actionPair(p)}
     </div>
     <div class="tile-stage">${p.artwork.trim()}</div>
@@ -141,16 +142,43 @@ function buildTileUnit(p) {
 }
 
 function buildIndex() {
-  const heroes = projects.filter((p) => p.layout === "hero");
-  const tiles = projects.filter((p) => p.layout === "tile");
+  const slides = projects.map((p, i) => buildCarouselSlide(p, i)).join("");
+  const tabs = projects
+    .map(
+      (p, i) =>
+        `<button type="button" class="c-tab${i === 0 ? " is-active" : ""}" data-go-slide="${i}" aria-pressed="${i === 0 ? "true" : "false"}"><span>${esc(p.navLabel)}</span><i class="c-progress" aria-hidden="true"></i></button>`,
+    )
+    .join("");
 
   const body =
-    globalNav("./", "./", true) +
+    globalNav("./", "./", false) +
     `<div class="ribbon">不用注册，没有广告。8 款顺手工具点开即用，数据留在你本地。<a href="#notes">查看隐私说明 ›</a></div>
     <main class="storefront">
-      ${heroes.map((p, i) => buildHeroUnit(p, i === 0)).join("")}
-      <section class="promo-grid" aria-label="更多产品">
-        ${tiles.map(buildTileUnit).join("")}
+      <section class="gallery-hero" id="showcase" aria-label="全部产品横向浏览">
+        <div class="gallery-head">
+          <h1>这里一共有 8 款顺手工具，<span>左右滑着看。</span></h1>
+          <p class="gallery-hint">悬停暂停 · 点击任意一款直达对应介绍</p>
+        </div>
+        <div class="carousel-shell" data-carousel tabindex="0" aria-roledescription="carousel" aria-label="全部 8 款工具动态展示">
+          <div class="carousel-viewport">
+            <div class="carousel-track">${slides}</div>
+          </div>
+          <button class="c-arrow c-prev" type="button" aria-label="上一款产品">‹</button>
+          <button class="c-arrow c-next" type="button" aria-label="下一款产品">›</button>
+        </div>
+        <div class="carousel-controls">
+          <div class="c-tabs" role="group" aria-label="选择预览产品">${tabs}</div>
+          <button class="c-toggle" type="button" data-carousel-toggle aria-label="暂停自动轮播" title="暂停 / 播放自动轮播">⏸</button>
+        </div>
+      </section>
+      <section class="catalog-section" id="catalog" aria-label="全部产品与详细介绍">
+        <div class="catalog-head">
+          <h2>全部产品一览</h2>
+          <p>每款独立解决一个具体问题，点按钮直接上手，或进详情页看 3 步说明。</p>
+        </div>
+        <div class="promo-grid">
+          ${projects.map(buildTileUnit).join("")}
+        </div>
       </section>
     </main>` +
     appleFooter("./");
@@ -158,11 +186,11 @@ function buildIndex() {
   return shell({
     title: "dayai.vip · 顺手好用的工具，打开即用",
     description:
-      "不用注册、没有广告的顺手工具：LanDesk 局域网远程控 Mac、房贷现金流计算器、WiFidoctor 测速与路由调优、一页纸简历、团队抽签、iOS GPS 定位工作台，以及现成 AI 指令。",
+      "不用注册、没有广告的 8 款顺手工具：LanDesk 局域网远程控 Mac、房贷现金流、一页纸简历、WiFidoctor 测速调路由、iOS GPS 定位调试、团队抽签，以及内容创作流与搜索路由 AI 指令。",
     body,
     prefix: "./",
     canonicalPath: "/",
-    themeColor: "#161617",
+    themeColor: "#ffffff",
   });
 }
 
@@ -212,7 +240,7 @@ function buildDetail(p) {
     <main id="top" class="detail-page">
       <section class="hero-unit detail-hero-unit theme-${p.theme} ${p.stageClass}">
         <div class="unit-copy detail-copy">
-          <p class="detail-kicker">${esc(p.name)}</p>
+          <p class="detail-kicker">${esc(p.kicker)}</p>
           <h1 class="detail-h1">${esc(p.headline).replace("\n", "<br>")}</h1>
           <p class="detail-lead">${esc(p.summary)}</p>
           ${actionPair(p, true)}
@@ -366,4 +394,4 @@ if (bundleFlagIdx !== -1 && process.argv[bundleFlagIdx + 1]) {
   console.log(`Generated Cloudflare Worker bundle (${Object.keys(routes).length} routes) -> ${bundlePath}`);
 }
 
-console.log(`Built Apple-storefront dayai.vip + ${projects.length} product pages.`);
+console.log(`Built Apple-carousel + 2x4 catalog dayai.vip + ${projects.length} product pages.`);
