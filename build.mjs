@@ -1,9 +1,17 @@
 import { mkdir, writeFile, copyFile, rm, readdir, readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { resolve, join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteMeta, projects, forks } from "./projects.mjs";
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
+const assetHash = async (name) =>
+  createHash("sha256")
+    .update(await readFile(join(rootDir, "assets", name)))
+    .digest("hex")
+    .slice(0, 8);
+const CSS_VER = await assetHash("styles.css");
+const JS_VER = await assetHash("app.js");
 
 export const esc = (s) =>
   String(s)
@@ -99,7 +107,7 @@ function appleFooter(home = "./") {
 
 function shell({ title, description, body, prefix = "./", canonicalPath = "/", themeColor = "#f5f5f7" }) {
   const canonicalUrl = `${siteMeta.canonicalOrigin}${canonicalPath}`;
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${themeColor}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="${prefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${prefix}assets/styles.css"></head><body>${body}<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div><script src="${prefix}assets/app.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${themeColor}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="${prefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${prefix}assets/styles.css?v=${CSS_VER}"></head><body>${body}<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div><script src="${prefix}assets/app.js?v=${JS_VER}" defer></script></body></html>`;
 }
 
 function actionPair(p, isDetail = false, alignLeft = false) {
@@ -157,7 +165,7 @@ function buildIndex() {
       <section class="gallery-hero" id="showcase" aria-label="全部产品横向浏览">
         <div class="gallery-head">
           <h1>这里一共有 8 款顺手工具，<span>左右滑着看。</span></h1>
-          <p class="gallery-hint">悬停暂停 · 点击任意一款直达对应介绍</p>
+          <p class="gallery-hint">自动轮播 · 也可左右切换或点下方直达</p>
         </div>
         <div class="carousel-shell" data-carousel tabindex="0" aria-roledescription="carousel" aria-label="全部 8 款工具动态展示">
           <div class="carousel-viewport">

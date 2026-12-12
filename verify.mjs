@@ -60,7 +60,7 @@ for (const file of files.filter((f) => f.endsWith(".html"))) {
     const url = match[1];
     if (url.startsWith("https://")) continue;
     assert(!url.includes(":"), `Unexpected protocol in ${file}: ${url}`);
-    const pathPart = url.split("#")[0];
+    const pathPart = url.split("#")[0].split("?")[0];
     if (!pathPart) continue;
     let target = pathPart.startsWith("/")
       ? join(root, pathPart)

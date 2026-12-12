@@ -61,7 +61,7 @@ for (const btn of document.querySelectorAll("[data-copy-text]")) {
   });
 }
 
-/* ==================== Peeking Symmetrical Horizontal Carousel ==================== */
+/* ==================== Auto-Advancing Infinite Peeking Horizontal Carousel ==================== */
 const shell = document.querySelector("[data-carousel]");
 if (shell) {
   const viewport = shell.querySelector(".carousel-viewport");
@@ -72,7 +72,9 @@ if (shell) {
   const tabs = Array.from(document.querySelectorAll("[data-go-slide]"));
   const toggleBtn = document.querySelector("[data-carousel-toggle]");
 
-  // Add edge peeking clones so BOTH left & right adjacent slides peek symmetrically at slide 0 and slide N-1
+  let headClone = null;
+  let tailClone = null;
+
   const makeClone = (src, targetIndex) => {
     const c = src.cloneNode(true);
     c.classList.remove("is-active");
@@ -83,24 +85,24 @@ if (shell) {
     }
     c.addEventListener("click", (e) => {
       e.preventDefault();
-      go(targetIndex);
+      if (targetIndex === 0) step(1);
+      else step(-1);
     });
     return c;
   };
 
   if (track && realSlides.length > 1) {
-    const firstClone = makeClone(realSlides[0], 0);
-    const lastClone = makeClone(realSlides[realSlides.length - 1], realSlides.length - 1);
-    track.prepend(lastClone);
-    track.append(firstClone);
+    headClone = makeClone(realSlides[realSlides.length - 1], realSlides.length - 1);
+    tailClone = makeClone(realSlides[0], 0);
+    track.prepend(headClone);
+    track.append(tailClone);
   }
 
-  const DURATION = 5500;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DURATION = 3800;
   let current = 0;
-  let userPaused = reducedMotion;
-  let hoverPaused = false;
+  let userPaused = false;
   let timer = null;
+  let snapTimer = null;
 
   function centerElement(el, instant = false) {
     if (!el || !viewport || !track) return;
@@ -116,9 +118,12 @@ if (shell) {
     }
   }
 
-  function syncUI() {
+  function syncUI(visualEl = realSlides[current]) {
+    const allCards = Array.from(track?.querySelectorAll(".c-slide") || []);
+    allCards.forEach((el) => {
+      el.classList.toggle("is-active", el === visualEl);
+    });
     realSlides.forEach((el, i) => {
-      el.classList.toggle("is-active", i === current);
       el.setAttribute("aria-hidden", i === current ? "false" : "true");
     });
 
@@ -127,7 +132,7 @@ if (shell) {
       tab.classList.toggle("is-active", isNow);
       tab.classList.remove("is-playing");
       tab.setAttribute("aria-pressed", String(isNow));
-      if (isNow && !userPaused && !hoverPaused) {
+      if (isNow && !userPaused) {
         void tab.offsetWidth;
         tab.classList.add("is-playing");
       }
@@ -135,12 +140,6 @@ if (shell) {
         tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       }
     });
-  }
-
-  function centerSlide(index, instant = false) {
-    current = (index + realSlides.length) % realSlides.length;
-    centerElement(realSlides[current], instant);
-    syncUI();
   }
 
   function stopTimer() {
@@ -151,16 +150,59 @@ if (shell) {
 
   function scheduleNext() {
     stopTimer();
-    if (userPaused || hoverPaused) return;
+    if (userPaused) return;
     const activeTab = tabs[current];
     if (activeTab) {
       void activeTab.offsetWidth;
       activeTab.classList.add("is-playing");
     }
     timer = setTimeout(() => {
-      centerSlide(current + 1);
-      scheduleNext();
+      step(1);
     }, DURATION);
+  }
+
+  function goTo(index, instant = false) {
+    clearTimeout(snapTimer);
+    current = (index + realSlides.length) % realSlides.length;
+    centerElement(realSlides[current], instant);
+    syncUI(realSlides[current]);
+    scheduleNext();
+  }
+
+  function step(delta) {
+    clearTimeout(snapTimer);
+    const n = realSlides.length;
+    if (n <= 1) return;
+
+    // Seamless infinite forward loop (last -> first via tailClone)
+    if (delta === 1 && current === n - 1 && tailClone) {
+      current = 0;
+      centerElement(tailClone, false);
+      syncUI(tailClone);
+      snapTimer = setTimeout(() => {
+        centerElement(realSlides[0], true);
+        tailClone.classList.remove("is-active");
+        realSlides[0].classList.add("is-active");
+      }, 650);
+      scheduleNext();
+      return;
+    }
+
+    // Seamless infinite backward loop (first -> last via headClone)
+    if (delta === -1 && current === 0 && headClone) {
+      current = n - 1;
+      centerElement(headClone, false);
+      syncUI(headClone);
+      snapTimer = setTimeout(() => {
+        centerElement(realSlides[n - 1], true);
+        headClone.classList.remove("is-active");
+        realSlides[n - 1].classList.add("is-active");
+      }, 650);
+      scheduleNext();
+      return;
+    }
+
+    goTo(current + delta, false);
   }
 
   function updateToggleUI() {
@@ -169,23 +211,18 @@ if (shell) {
     toggleBtn.setAttribute("aria-label", userPaused ? "开始自动轮播" : "暂停自动轮播");
   }
 
-  function go(index) {
-    centerSlide(index);
-    scheduleNext();
-  }
-
-  prevBtn?.addEventListener("click", () => go(current - 1));
-  nextBtn?.addEventListener("click", () => go(current + 1));
+  prevBtn?.addEventListener("click", () => step(-1));
+  nextBtn?.addEventListener("click", () => step(1));
 
   tabs.forEach((tab) => {
-    tab.addEventListener("click", () => go(Number(tab.dataset.goSlide || 0)));
+    tab.addEventListener("click", () => goTo(Number(tab.dataset.goSlide || 0)));
   });
 
   realSlides.forEach((slide, i) => {
     slide.addEventListener("click", (e) => {
       if (i !== current) {
         e.preventDefault();
-        go(i);
+        goTo(i);
       }
     });
   });
@@ -197,23 +234,13 @@ if (shell) {
     else scheduleNext();
   });
 
-  shell.addEventListener("mouseenter", () => {
-    hoverPaused = true;
-    stopTimer();
-  });
-
-  shell.addEventListener("mouseleave", () => {
-    hoverPaused = false;
-    scheduleNext();
-  });
-
   shell.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      go(current - 1);
+      step(-1);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      go(current + 1);
+      step(1);
     }
   });
 
@@ -235,7 +262,7 @@ if (shell) {
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-      go(dx < 0 ? current + 1 : current - 1);
+      step(dx < 0 ? 1 : -1);
     } else {
       scheduleNext();
     }
@@ -248,16 +275,17 @@ if (shell) {
     const now = Date.now();
     if (now - wheelLock < 480) return;
     wheelLock = now;
-    go(e.deltaX > 0 ? current + 1 : current - 1);
+    step(e.deltaX > 0 ? 1 : -1);
   }, { passive: false });
 
-  window.addEventListener("resize", () => centerSlide(current, true));
+  window.addEventListener("resize", () => centerElement(realSlides[current], true));
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopTimer();
     else scheduleNext();
   });
 
   updateToggleUI();
-  centerSlide(0, true);
+  centerElement(realSlides[0], true);
+  syncUI(realSlides[0]);
   scheduleNext();
 }

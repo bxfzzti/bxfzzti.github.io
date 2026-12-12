@@ -53,19 +53,23 @@ function contentTypeFor(route: string): string {
   return "text/html; charset=utf-8";
 }
 
-function cacheControlFor(route: string): string {
-  if (route.startsWith("/assets/")) {
-    return "public, max-age=3600, stale-while-revalidate=86400";
+function cacheControlFor(route: string, hasVersionQuery: boolean): string {
+  if (route.startsWith("/assets/") && hasVersionQuery) {
+    return "public, max-age=31536000, immutable";
   }
-  return "public, max-age=300, stale-while-revalidate=86400";
+  if (route.startsWith("/assets/")) {
+    return "public, max-age=300, must-revalidate";
+  }
+  return "public, max-age=60, must-revalidate";
 }
 
 function serveRoute(request: Request, route: string, status = 200): Response {
   const body = SITE_FILES[route];
+  const hasVersionQuery = new URL(request.url).searchParams.has("v");
   const headers: Record<string, string> = {
     ...SECURITY_HEADERS,
     "Content-Type": contentTypeFor(route),
-    "Cache-Control": status === 200 ? cacheControlFor(route) : "no-store",
+    "Cache-Control": status === 200 ? cacheControlFor(route, hasVersionQuery) : "no-store",
   };
   if (status === 200) {
     const etag = getEtag(route, body);

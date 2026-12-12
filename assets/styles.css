@@ -9,7 +9,7 @@
   --bg-light: #f5f5f7;
   --bg-white: #ffffff;
   --gutter: 12px;
-  --slide-duration: 5500ms;
+  --slide-duration: 3800ms;
 }
 
 * {
@@ -430,16 +430,19 @@ button:focus-visible {
   color: #ffffff;
 }
 
+.c-tab span {
+  position: relative;
+  z-index: 1;
+}
+
 .c-progress {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2.5px;
-  width: 100%;
-  background: var(--blue-dark-link);
+  inset: 0;
+  background: rgba(255, 255, 255, 0.22);
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
+  pointer-events: none;
 }
 
 .c-tab.is-active.is-playing .c-progress {
