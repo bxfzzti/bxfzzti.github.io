@@ -3,6 +3,7 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { projects } from "./projects.mjs";
+import { projectsEn } from "./projects-en.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "dist");
 
@@ -37,12 +38,15 @@ async function walk(dir) {
 }
 
 const files = await walk(root);
+const htmlFiles = files.filter((f) => f.endsWith(".html"));
 let checkedLinks = 0;
 
-for (const file of files.filter((f) => f.endsWith(".html"))) {
+for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   assert.match(html, /<title>[^<]+<\/title>/, `Missing title in ${file}`);
   assert.match(html, /name="viewport"/, `Missing viewport in ${file}`);
+  assert.match(html, /hreflang="zh-CN"/, `Missing zh-CN hreflang in ${file}`);
+  assert.match(html, /hreflang="en"/, `Missing en hreflang in ${file}`);
   assert(!html.includes("/Users/"), `Local absolute path leaked in ${file}`);
   assert(!html.includes("localhost:"), `Localhost URL leaked in ${file}`);
 
@@ -52,7 +56,7 @@ for (const file of files.filter((f) => f.endsWith(".html"))) {
   }
 
   for (const match of html.matchAll(/https:\/\/github\.com\/bxfzzti\/([A-Za-z0-9_.-]+)/g)) {
-    const repo = match[1];
+    const repo = match[1].replace(/\.+$/, "");
     assert(ALLOWED_GITHUB_REPOS.has(repo), `Unlisted GitHub repo "${repo}" in ${file}`);
   }
 
@@ -74,27 +78,44 @@ for (const file of files.filter((f) => f.endsWith(".html"))) {
   }
 }
 
-assert.equal(projects.length, 8, "Expected 8 public products");
-const gps = projects.find((p) => p.id === "ios-gps");
-assert(
-  gps && gps.url === "https://gps.dayai.vip" && gps.repo === undefined,
-  "gps.dayai.vip must remain public-site only without a repo link",
+assert.equal(projects.length, 8, "Expected 8 Chinese products");
+assert.equal(projectsEn.length, 8, "Expected 8 English products");
+assert.deepEqual(
+  projects.map((p) => p.id),
+  projectsEn.map((p) => p.id),
+  "zh and en product IDs must stay in 1:1 sync",
 );
 
-const indexHtml = await readFile(join(root, "index.html"), "utf8");
-assert.equal((indexHtml.match(/data-slide-index="/g) || []).length, 8, "Expected 8 slides in top carousel");
-assert.equal((indexHtml.match(/class="promo-tile /g) || []).length, 8, "Expected 8 concrete product tiles below carousel");
-for (const host of ALLOWED_DAYAI_HOSTS) {
-  assert(indexHtml.includes(`https://${host}`), `Missing expected URL https://${host}`);
+for (const list of [projects, projectsEn]) {
+  const gps = list.find((p) => p.id === "ios-gps");
+  assert(
+    gps && gps.url === "https://gps.dayai.vip" && gps.repo === undefined,
+    "gps.dayai.vip must remain public-site only without a repo link",
+  );
 }
-for (const parent of ["progressrdx", "houshanren"]) {
-  assert(indexHtml.includes(parent), `Missing fork upstream attribution: ${parent}`);
+
+for (const [label, relPath, expectedLang] of [
+  ["zh home", "index.html", 'lang="zh-CN"'],
+  ["en home", join("en", "index.html"), 'lang="en"'],
+]) {
+  const html = await readFile(join(root, relPath), "utf8");
+  assert(html.includes(expectedLang), `Expected ${expectedLang} in ${label}`);
+  assert.equal((html.match(/data-slide-index="/g) || []).length, 8, `Expected 8 slides in ${label}`);
+  assert.equal((html.match(/class="promo-tile /g) || []).length, 8, `Expected 8 tiles in ${label}`);
+  for (const host of ALLOWED_DAYAI_HOSTS) {
+    assert(html.includes(`https://${host}`), `Missing expected URL https://${host} in ${label}`);
+  }
+  for (const parent of ["progressrdx", "houshanren"]) {
+    assert(html.includes(parent), `Missing fork upstream attribution ${parent} in ${label}`);
+  }
 }
 
 await stat(join(root, "404.html"));
 await stat(join(root, "robots.txt"));
-await stat(join(root, "sitemap.xml"));
+const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
+assert(sitemap.includes("https://dayai.vip/en/"), "Sitemap must include /en/");
+assert(sitemap.includes("https://dayai.vip/en/projects/landesk/"), "Sitemap must include English detail pages");
 
 console.log(
-  `PASS: 8-slide horizontal showcase + 2x4 concrete product grid + 8 detail pages + 404, ${checkedLinks} local links/assets verified.`,
+  `PASS: bilingual (zh-CN + en) ${htmlFiles.length} HTML pages, ${checkedLinks} local links/assets verified against strict allowlists.`,
 );

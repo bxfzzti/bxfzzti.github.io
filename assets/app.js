@@ -1,3 +1,23 @@
+const isEn = (document.documentElement.lang || "").toLowerCase().startsWith("en");
+
+const MSG = isEn
+  ? {
+      copiedBtn: "Copied ✓",
+      copiedToast: "✓ Copied! Paste directly into your AI assistant.",
+      copyErrBox: "Could not copy automatically—please select and copy the text above.",
+      copyErrCard: "Could not copy automatically—open Learn more to copy manually.",
+      playAria: "Resume auto-play",
+      pauseAria: "Pause auto-play",
+    }
+  : {
+      copiedBtn: "已复制 ✓",
+      copiedToast: "✓ 已复制，直接粘贴发给你的 AI 助手即可",
+      copyErrBox: "无法自动复制，请手动选中上方文字复制",
+      copyErrCard: "无法自动复制，请点「进一步了解」手动复制",
+      playAria: "开始自动轮播",
+      pauseAria: "暂停自动轮播",
+    };
+
 async function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     await navigator.clipboard.writeText(text);
@@ -32,13 +52,13 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
     try {
       await copyText(target.textContent || "");
       const old = btn.textContent;
-      btn.textContent = "已复制 ✓";
-      showToast("✓ 已复制，直接粘贴发给你的 AI 助手即可");
+      btn.textContent = MSG.copiedBtn;
+      showToast(MSG.copiedToast);
       setTimeout(() => {
         btn.textContent = old;
       }, 2200);
     } catch {
-      showToast("无法自动复制，请手动选中上方文字复制");
+      showToast(MSG.copyErrBox);
     }
   });
 }
@@ -50,13 +70,13 @@ for (const btn of document.querySelectorAll("[data-copy-text]")) {
     try {
       await copyText(text);
       const old = btn.textContent;
-      btn.textContent = "已复制 ✓";
-      showToast("✓ 已复制，直接粘贴发给你的 AI 助手即可");
+      btn.textContent = MSG.copiedBtn;
+      showToast(MSG.copiedToast);
       setTimeout(() => {
         btn.textContent = old;
       }, 2200);
     } catch {
-      showToast("无法自动复制，请点「进一步了解」手动复制");
+      showToast(MSG.copyErrCard);
     }
   });
 }
@@ -98,7 +118,8 @@ if (shell) {
     track.append(tailClone);
   }
 
-  const DURATION = 1000;
+  const DURATION = 1500;
+  const SNAP_DELAY = 500;
   let current = 0;
   let userPaused = false;
   let timer = null;
@@ -174,7 +195,6 @@ if (shell) {
     const n = realSlides.length;
     if (n <= 1) return;
 
-    // Seamless infinite forward loop (last -> first via tailClone)
     if (delta === 1 && current === n - 1 && tailClone) {
       current = 0;
       centerElement(tailClone, false);
@@ -183,12 +203,11 @@ if (shell) {
         centerElement(realSlides[0], true);
         tailClone.classList.remove("is-active");
         realSlides[0].classList.add("is-active");
-      }, 440);
+      }, SNAP_DELAY);
       scheduleNext();
       return;
     }
 
-    // Seamless infinite backward loop (first -> last via headClone)
     if (delta === -1 && current === 0 && headClone) {
       current = n - 1;
       centerElement(headClone, false);
@@ -197,7 +216,7 @@ if (shell) {
         centerElement(realSlides[n - 1], true);
         headClone.classList.remove("is-active");
         realSlides[n - 1].classList.add("is-active");
-      }, 440);
+      }, SNAP_DELAY);
       scheduleNext();
       return;
     }
@@ -208,7 +227,7 @@ if (shell) {
   function updateToggleUI() {
     if (!toggleBtn) return;
     toggleBtn.textContent = userPaused ? "▶" : "⏸";
-    toggleBtn.setAttribute("aria-label", userPaused ? "开始自动轮播" : "暂停自动轮播");
+    toggleBtn.setAttribute("aria-label", userPaused ? MSG.playAria : MSG.pauseAria);
   }
 
   prevBtn?.addEventListener("click", () => step(-1));
@@ -273,7 +292,7 @@ if (shell) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 28) return;
     e.preventDefault();
     const now = Date.now();
-    if (now - wheelLock < 320) return;
+    if (now - wheelLock < 360) return;
     wheelLock = now;
     step(e.deltaX > 0 ? 1 : -1);
   }, { passive: false });
