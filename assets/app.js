@@ -98,7 +98,7 @@ if (shell) {
     track.append(tailClone);
   }
 
-  const DURATION = 3800;
+  const DURATION = 1000;
   let current = 0;
   let userPaused = false;
   let timer = null;
@@ -183,7 +183,7 @@ if (shell) {
         centerElement(realSlides[0], true);
         tailClone.classList.remove("is-active");
         realSlides[0].classList.add("is-active");
-      }, 650);
+      }, 440);
       scheduleNext();
       return;
     }
@@ -197,7 +197,7 @@ if (shell) {
         centerElement(realSlides[n - 1], true);
         headClone.classList.remove("is-active");
         realSlides[n - 1].classList.add("is-active");
-      }, 650);
+      }, 440);
       scheduleNext();
       return;
     }
@@ -273,7 +273,7 @@ if (shell) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 28) return;
     e.preventDefault();
     const now = Date.now();
-    if (now - wheelLock < 480) return;
+    if (now - wheelLock < 320) return;
     wheelLock = now;
     step(e.deltaX > 0 ? 1 : -1);
   }, { passive: false });
