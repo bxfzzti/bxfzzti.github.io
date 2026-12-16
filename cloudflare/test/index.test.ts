@@ -74,7 +74,7 @@ describe("dayai.vip bilingual worker", () => {
     expect(second.status).toBe(304);
   });
 
-  it("serves versioned CSS/JS with immutable cache, SVG, robots.txt, and sitemap.xml", () => {
+  it("serves versioned CSS/JS with immutable cache, SVG, robots.txt, and sitemap.xml", async () => {
     const css = handleRequest(new Request("https://dayai.vip/assets/styles.css?v=12345678"));
     expect(css.headers.get("content-type")).toContain("text/css");
     expect(css.headers.get("cache-control")).toContain("immutable");
@@ -88,6 +88,9 @@ describe("dayai.vip bilingual worker", () => {
     const adsTxt = handleRequest(new Request("https://dayai.vip/ads.txt"));
     expect(adsTxt.status).toBe(200);
     expect(adsTxt.headers.get("content-type")).toContain("text/plain");
+    expect(await adsTxt.text()).toBe("google.com, pub-1083831011008855, DIRECT, f08c47fec0942fa0\n");
+    const rootHtml = await handleRequest(new Request("https://dayai.vip/")).text();
+    expect(rootHtml).toContain('name="google-adsense-account" content="ca-pub-1083831011008855"');
   });
 
   it("serves bilingual /privacy/ and /about/ pages with trailing-slash redirects and AdSense disclosures", async () => {

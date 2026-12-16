@@ -7,7 +7,7 @@ export const siteMeta = {
   githubProfile: "https://github.com/bxfzzti",
   // Fill in after creating your Google AdSense account (e.g. "pub-1234567890123456")
   // to activate /ads.txt and <meta name="google-adsense-account"> automatically.
-  adsensePubId: "",
+  adsensePubId: "pub-1083831011008855",
 };
 
 export const projects = [
