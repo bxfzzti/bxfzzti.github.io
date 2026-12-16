@@ -116,11 +116,23 @@ for (const [label, relPath, expectedLang] of [
 }
 
 await stat(join(root, "assets", "og.jpg"));
+await stat(join(root, "ads.txt"));
+await stat(join(root, "privacy", "index.html"));
+await stat(join(root, "en", "privacy", "index.html"));
+await stat(join(root, "about", "index.html"));
+await stat(join(root, "en", "about", "index.html"));
+
+const privacyZh = await readFile(join(root, "privacy", "index.html"), "utf8");
+assert(privacyZh.includes("adssettings.google.com"), "Chinese privacy policy must disclose Google Ads opt-out");
+const privacyEn = await readFile(join(root, "en", "privacy", "index.html"), "utf8");
+assert(privacyEn.includes("adssettings.google.com"), "English privacy policy must disclose Google Ads opt-out");
 
 await stat(join(root, "404.html"));
 await stat(join(root, "robots.txt"));
 const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
 assert(sitemap.includes("https://dayai.vip/en/"), "Sitemap must include /en/");
+assert(sitemap.includes("https://dayai.vip/privacy/"), "Sitemap must include /privacy/");
+assert(sitemap.includes("https://dayai.vip/about/"), "Sitemap must include /about/");
 assert(sitemap.includes("https://dayai.vip/en/projects/landesk/"), "Sitemap must include English detail pages");
 
 console.log(

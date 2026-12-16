@@ -1899,6 +1899,135 @@ pre {
   margin: 0 0 26px;
 }
 
+/* ==================== Legal & About Pages ==================== */
+.doc-page {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.doc-hero {
+  background: #f5f5f7;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 64px 22px 44px;
+}
+
+.doc-hero-inner,
+.doc-body-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.doc-hero h1 {
+  font-size: clamp(30px, 4.4vw, 44px);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 8px 0 14px;
+}
+
+.doc-lead {
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: #424245;
+  margin: 0;
+}
+
+.doc-updated {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.doc-body {
+  padding: 44px 22px 72px;
+}
+
+.doc-section {
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.doc-section:last-child {
+  border-bottom: none;
+}
+
+.doc-section h2 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+
+.doc-section p,
+.doc-section li {
+  font-size: 15px;
+  line-height: 1.78;
+  color: #36363c;
+}
+
+.doc-section p {
+  margin: 0 0 12px;
+}
+
+.doc-section p:last-child {
+  margin-bottom: 0;
+}
+
+.doc-section ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.doc-section li {
+  margin-bottom: 8px;
+}
+
+.doc-section a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.doc-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.doc-card {
+  background: #f5f5f7;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.doc-card strong {
+  display: block;
+  font-size: 15.5px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.doc-card span {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #515154;
+}
+
+.footer-legal-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.footer-legal-links a {
+  color: #424245;
+}
+
+.footer-legal-links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
 /* ==================== Responsive ==================== */
 @media (max-width: 960px) {
   .apple-nav-links {
@@ -2004,6 +2133,9 @@ pre {
   }
   .detail-section {
     padding: 50px 18px;
+  }
+  .doc-card-grid {
+    grid-template-columns: 1fr;
   }
 }
 

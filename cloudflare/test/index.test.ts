@@ -85,6 +85,35 @@ describe("dayai.vip bilingual worker", () => {
     expect(handleRequest(new Request("https://dayai.vip/favicon.ico")).headers.get("content-type")).toContain("image/svg+xml");
     expect(handleRequest(new Request("https://dayai.vip/robots.txt")).status).toBe(200);
     expect(handleRequest(new Request("https://dayai.vip/sitemap.xml")).status).toBe(200);
+    const adsTxt = handleRequest(new Request("https://dayai.vip/ads.txt"));
+    expect(adsTxt.status).toBe(200);
+    expect(adsTxt.headers.get("content-type")).toContain("text/plain");
+  });
+
+  it("serves bilingual /privacy/ and /about/ pages with trailing-slash redirects and AdSense disclosures", async () => {
+    const privRedir = handleRequest(new Request("https://dayai.vip/privacy"));
+    expect(privRedir.status).toBe(301);
+    expect(privRedir.headers.get("location")).toBe("https://dayai.vip/privacy/");
+
+    const aboutRedir = handleRequest(new Request("https://dayai.vip/about"));
+    expect(aboutRedir.status).toBe(301);
+    expect(aboutRedir.headers.get("location")).toBe("https://dayai.vip/about/");
+
+    const privZh = handleRequest(new Request("https://dayai.vip/privacy/"));
+    expect(privZh.status).toBe(200);
+    expect(await privZh.text()).toContain("adssettings.google.com");
+
+    const privEn = handleRequest(new Request("https://dayai.vip/en/privacy/"));
+    expect(privEn.status).toBe(200);
+    expect(await privEn.text()).toContain("Google AdSense");
+
+    const aboutZh = handleRequest(new Request("https://dayai.vip/about/"));
+    expect(aboutZh.status).toBe(200);
+    expect(await aboutZh.text()).toContain("bxfzzti");
+
+    const aboutEn = handleRequest(new Request("https://dayai.vip/en/about/"));
+    expect(aboutEn.status).toBe(200);
+    expect(await aboutEn.text()).toContain("About dayai.vip");
   });
 
   it("returns styled 404 for unknown routes and 405 for POST", async () => {

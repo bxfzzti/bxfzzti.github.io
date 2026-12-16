@@ -5,6 +5,9 @@ export const siteMeta = {
   brand: "dayai.vip",
   canonicalOrigin: "https://dayai.vip",
   githubProfile: "https://github.com/bxfzzti",
+  // Fill in after creating your Google AdSense account (e.g. "pub-1234567890123456")
+  // to activate /ads.txt and <meta name="google-adsense-account"> automatically.
+  adsensePubId: "",
 };
 
 export const projects = [
