@@ -118,12 +118,21 @@ if (shell) {
     track.append(tailClone);
   }
 
-  const DURATION = 1500;
+  const DURATION = 4800;
   const SNAP_DELAY = 500;
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let current = 0;
-  let userPaused = false;
+  let userPaused = prefersReducedMotion;
+  let pointerHover = false;
+  let focusInside = false;
   let timer = null;
   let snapTimer = null;
+
+  function isAutoPaused() {
+    return userPaused || pointerHover || focusInside;
+  }
 
   function centerElement(el, instant = false) {
     if (!el || !viewport || !track) return;
@@ -153,7 +162,7 @@ if (shell) {
       tab.classList.toggle("is-active", isNow);
       tab.classList.remove("is-playing");
       tab.setAttribute("aria-pressed", String(isNow));
-      if (isNow && !userPaused) {
+      if (isNow && !isAutoPaused()) {
         void tab.offsetWidth;
         tab.classList.add("is-playing");
       }
@@ -171,7 +180,7 @@ if (shell) {
 
   function scheduleNext() {
     stopTimer();
-    if (userPaused) return;
+    if (isAutoPaused()) return;
     const activeTab = tabs[current];
     if (activeTab) {
       void activeTab.offsetWidth;
@@ -296,6 +305,28 @@ if (shell) {
     wheelLock = now;
     step(e.deltaX > 0 ? 1 : -1);
   }, { passive: false });
+
+  shell.addEventListener("mouseenter", () => {
+    pointerHover = true;
+    stopTimer();
+  });
+
+  shell.addEventListener("mouseleave", () => {
+    pointerHover = false;
+    scheduleNext();
+  });
+
+  shell.addEventListener("focusin", () => {
+    focusInside = true;
+    stopTimer();
+  });
+
+  shell.addEventListener("focusout", (e) => {
+    if (!shell.contains(e.relatedTarget)) {
+      focusInside = false;
+      scheduleNext();
+    }
+  });
 
   window.addEventListener("resize", () => centerElement(realSlides[current], true));
   document.addEventListener("visibilitychange", () => {

@@ -16,7 +16,7 @@ export const projectsEn = [
     heroSub: "Control another Mac on Wi‑Fi like it's right in front of you.",
     cardIntro:
       "Direct encrypted LAN control for your Mac with fluid 60 fps video, synced system audio, and drag-and-drop file transfers. Free for Mac and Windows (1.1 MB portable app)—no account, no ads.",
-    heroNote: "Free for Mac & Windows · 60 fps video · Encrypted LAN",
+    heroNote: "Free for Mac & Windows · 60 fps video · Encrypted LAN · Chinese UI",
     headline: "Control another Mac at home,\njust like sitting right in front of it.",
     summary:
       "Connect directly to another Mac over the same Wi-Fi with zero accounts, zero ads, and zero subscriptions. Enjoy crisp 60 fps playback, live system audio, drag-and-drop file transfers, and a 1.1 MB portable Windows client.",
@@ -108,7 +108,7 @@ export const projectsEn = [
     heroSub: "Know your monthly payment—and your peace of mind after buying.",
     cardIntro:
       "Calculate mortgage payments or reverse-solve a safe home budget, deduct taxes and renovation upfront, see your leftover cash buffer, and stress-test 36 months of income changes.",
-    heroNote: "Web + WeChat Mini Program · Leftover cash · 36-month stress curve",
+    heroNote: "Web + WeChat Mini Program · Leftover cash · 36-month curve · Chinese UI",
     headline: "See the monthly payment.\nAnd the life you keep after buying.",
     summary:
       "Enter home price, down payment, and income to instantly see your monthly payment, cash left after closing costs and renovation, and how many months you can stay afloat if income drops.",
@@ -194,7 +194,7 @@ export const projectsEn = [
     heroSub: "5+ years of real impact, distilled onto one sharp page.",
     cardIntro:
       "Upload your resume to uncover weak positioning first, then refine line by line against your target role—zero invented metrics, seamless phone-to-desktop handoff, crisp PDF & Word export.",
-    heroNote: "Diagnose first · Zero fake metrics · Vector PDF & Word",
+    heroNote: "Diagnose first · Zero fake metrics · Vector PDF & Word · Chinese UI",
     headline: "Spot the dealbreakers first.\nFit your real impact on one page.",
     summary:
       "Built for experienced professionals (5+ years). Start with an honest diagnostic, then tighten every bullet for your target role without fabricating numbers or inflating ownership—and export print-ready PDF or Word.",
@@ -273,7 +273,7 @@ export const projectsEn = [
     heroSub: "Find out why home Wi‑Fi feels slow in 3 seconds—then fix it.",
     cardIntro:
       "Ad-free speed testing that pinpoints whether your ISP, Ethernet cable, or router is the bottleneck, backed by a 30-second read-only diagnostic script and tuning guides for 6 major router brands.",
-    heroNote: "Ad-free speedtest · 30s read-only check · 6 router brands",
+    heroNote: "Ad-free speedtest · 30s read-only check · 6 router brands · Chinese UI",
     headline: "Pinpoint the bottleneck in 3 seconds.\nTune your router one safe step at a time.",
     summary:
       "Measure real throughput and loaded latency without ads to tell ISP limits apart from bad 100 Mbps cables or congested Wi-Fi channels—then follow brand-specific tuning steps for Xiaomi, ASUS, Huawei, TP-Link, ZTE, and OpenWrt.",
@@ -350,7 +350,7 @@ export const projectsEn = [
     heroSub: "Click a map on your computer to test iPhone GPS anywhere.",
     cardIntro:
       "Search places or drop a pin in your browser to simulate iPhone GPS over USB with sub-0.1m coordinate precision. Auto-exits 60 seconds after closing—zero background bloat on Mac & Windows.",
-    heroNote: "Zero background bloat · Auto-exits in 60s · 1 free trial weekly",
+    heroNote: "Zero background bloat · Auto-exits in 60s · 1 free trial weekly · Chinese UI",
     headline: "Drop a pin in your browser.\nTest iPhone GPS anywhere.",
     summary:
       "Skip bloated background apps. Pick any spot on the map with automatic sub-0.1m coordinate calibration and apply it to your iPhone over USB—then close the tab and the lightweight helper shuts down in 60 seconds.",
@@ -408,13 +408,13 @@ export const projectsEn = [
     category: "web",
     theme: "light",
     stageClass: "stage-lottery",
-    url: "https://bxfzzti.github.io/team-lottery-web/",
+    url: "https://draw.dayai.vip",
     repo: "team-lottery-web",
     ctaLabel: "Start Picking",
     heroSub: "Pick speakers, groups, or full order fairly in 3 seconds.",
     cardIntro:
       "Paste a roster straight from Excel or Lark to pick individuals, teams, or a full speaking lineup. Skips anyone already picked in the same round and scales up cleanly for meeting screens.",
-    heroNote: "Paste from spreadsheets · No repeats · Big-screen ready",
+    heroNote: "Paste from spreadsheets · No repeats · Big-screen ready · Chinese UI",
     headline: "Speakers, groups, or full lineup.\nPicked fairly in 3 seconds.",
     summary:
       "Paste two columns from Excel or Lark, choose how to draw, and get fair cryptographic randomness—with automatic no-repeat tracking, quick absence toggles, and large presentation display mode.",

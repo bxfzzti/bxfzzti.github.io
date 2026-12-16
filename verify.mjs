@@ -14,6 +14,7 @@ const ALLOWED_DAYAI_HOSTS = new Set([
   "speedtest.dayai.vip",
   "resume.dayai.vip",
   "gps.dayai.vip",
+  "draw.dayai.vip",
 ]);
 
 const ALLOWED_GITHUB_REPOS = new Set([
@@ -47,6 +48,7 @@ for (const file of htmlFiles) {
   assert.match(html, /name="viewport"/, `Missing viewport in ${file}`);
   assert.match(html, /hreflang="zh-CN"/, `Missing zh-CN hreflang in ${file}`);
   assert.match(html, /hreflang="en"/, `Missing en hreflang in ${file}`);
+  assert.match(html, /property="og:image"/, `Missing og:image in ${file}`);
   assert(!html.includes("/Users/"), `Local absolute path leaked in ${file}`);
   assert(!html.includes("localhost:"), `Localhost URL leaked in ${file}`);
 
@@ -108,7 +110,12 @@ for (const [label, relPath, expectedLang] of [
   for (const parent of ["progressrdx", "houshanren"]) {
     assert(html.includes(parent), `Missing fork upstream attribution ${parent} in ${label}`);
   }
+  if (expectedLang === 'lang="en"') {
+    assert(!html.includes("杭州购房知识"), `Untranslated Chinese fork title leaked into ${label}`);
+  }
 }
+
+await stat(join(root, "assets", "og.jpg"));
 
 await stat(join(root, "404.html"));
 await stat(join(root, "robots.txt"));

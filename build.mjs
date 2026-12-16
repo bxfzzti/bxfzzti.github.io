@@ -34,7 +34,7 @@ const LOCALES = {
     ribbonText: "不用注册，没有广告。8 款顺手工具点开即用，数据留在你本地。",
     ribbonLink: "查看隐私说明 ›",
     galleryHeading: `这里一共有 8 款顺手工具，<span>左右滑着看。</span>`,
-    galleryHint: "每 1.5 秒自动轮播 · 也可左右切换或点下方直达",
+    galleryHint: "每 4.8 秒自动轮播 · 悬停或聚焦暂停 · 也可左右切换或点下方直达",
     carouselAria: "全部 8 款工具动态展示",
     prevAria: "上一款产品",
     nextAria: "下一款产品",
@@ -74,7 +74,7 @@ const LOCALES = {
     footerRight: "无广告 · 免注册 · 隐私留在本地",
     footnotesAria: "使用与隐私说明",
     footnotes: (forkLinks) => [
-      "无需注册账号，全站不含第三方广告与流量追踪脚本；房贷现金流、一页纸简历、WiFidoctor 与团队抽签点开浏览器即可直接使用。",
+      "无需注册账号，全站无广告与跨站追踪脚本（仅使用 Cloudflare 无 Cookie 匿名访问计数）；房贷现金流、一页纸简历、WiFidoctor 与团队抽签点开浏览器即可直接使用。",
       "隐私优先：你的房贷金额、抽签名单、局域网远程画面与 iPhone USB 定位通信均留在你自己的设备或局域网本地，不会上传云端保存。",
       "费用透明：除 iOS GPS 定位工作台提供每周 1 次免费体验（5 分钟）、超出按次 ¥0.99 用于覆盖边缘服务成本外，其余工具全部免费。",
       `代码透明：主力产品开源托管于 <a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">GitHub</a>，随时可自行审阅或部署；延伸开源学习 Fork 保留原作者归属：${forkLinks}。`,
@@ -98,7 +98,7 @@ const LOCALES = {
     ribbonText: "No sign-up. No ads. 8 practical tools ready to use—your data stays local.",
     ribbonLink: "Privacy notes ›",
     galleryHeading: `8 practical tools, <span>ready to swipe.</span>`,
-    galleryHint: "Auto-switches every 1.5s · Swipe or pick any tool below",
+    galleryHint: "Auto-switches every 4.8s · Pauses on hover · Swipe or pick any tool below",
     carouselAria: "Interactive showcase of all 8 tools",
     prevAria: "Previous tool",
     nextAria: "Next tool",
@@ -138,13 +138,13 @@ const LOCALES = {
     footerRight: "No ads · No sign-up · Local-first privacy",
     footnotesAria: "Usage and privacy notes",
     footnotes: (forkLinks) => [
-      "No account sign-up, no third-party ads, and no analytics trackers. Mortgage Cashflow, One-Page Resume, WiFidoctor, and Team Lottery work straight in your browser.",
+      "No account sign-up, no third-party ads, and no cross-site trackers (only privacy-first, cookieless Cloudflare Web Analytics counts). Mortgage Cashflow, One-Page Resume, WiFidoctor, and Team Lottery work straight in your browser.",
       "Privacy-first: your mortgage figures, team rosters, LAN screen streams, and iPhone USB location commands stay on your own device or local network.",
       "Transparent pricing: every tool is free except iOS GPS Studio, which offers 1 free 5-minute session every week and ¥0.99 per extra session to cover edge infrastructure.",
       `Open and auditable: flagship open-source projects live on <a href="${siteMeta.githubProfile}" target="_blank" rel="noopener noreferrer">GitHub</a>; learning forks preserve upstream attribution: ${forkLinks}.`,
     ],
     forkJoin: (f) =>
-      `<a href="${f.repo}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a> (upstream: <a href="${f.upstreamUrl}" target="_blank" rel="noopener noreferrer">${esc(f.upstreamName)}</a>)`,
+      `<a href="${f.repo}" target="_blank" rel="noopener noreferrer">${esc(f.nameEn || f.name)}</a> (upstream: <a href="${f.upstreamUrl}" target="_blank" rel="noopener noreferrer">${esc(f.upstreamName)}</a>)`,
     notFoundH1: "This page couldn't be found.",
     notFoundDesc: "The link may have moved. Head back home to browse all 8 tools.",
     notFoundBtn: "Back to dayai.vip",
@@ -230,7 +230,8 @@ function shell({ t, title, description, body, assetPrefix = "./", canonicalPath 
   const canonicalUrl = `${siteMeta.canonicalOrigin}${canonicalPath}`;
   const zhUrl = `${siteMeta.canonicalOrigin}${altZhPath}`;
   const enUrl = `${siteMeta.canonicalOrigin}${altEnPath}`;
-  return `<!doctype html><html lang="${t.langAttr}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${themeColor}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><link rel="alternate" hreflang="zh-CN" href="${esc(zhUrl)}"><link rel="alternate" hreflang="en" href="${esc(enUrl)}"><link rel="alternate" hreflang="x-default" href="${esc(zhUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:locale" content="${t.ogLocale}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="${assetPrefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=${CSS_VER}"></head><body>${body}<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div><script src="${assetPrefix}assets/app.js?v=${JS_VER}" defer></script></body></html>`;
+  const ogImageUrl = `${siteMeta.canonicalOrigin}/assets/og.jpg`;
+  return `<!doctype html><html lang="${t.langAttr}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${themeColor}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonicalUrl)}"><link rel="alternate" hreflang="zh-CN" href="${esc(zhUrl)}"><link rel="alternate" hreflang="en" href="${esc(enUrl)}"><link rel="alternate" hreflang="x-default" href="${esc(zhUrl)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteMeta.brand)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonicalUrl)}"><meta property="og:image" content="${esc(ogImageUrl)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="${t.ogLocale}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(ogImageUrl)}"><link rel="icon" href="${assetPrefix}assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=${CSS_VER}"></head><body>${body}<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div><script src="${assetPrefix}assets/app.js?v=${JS_VER}" defer></script></body></html>`;
 }
 
 function actionPair(t, p, isDetail = false, alignLeft = false) {
@@ -485,7 +486,7 @@ function buildSitemap() {
 
 async function copyStaticAssets(targetDir) {
   await mkdir(join(targetDir, "assets"), { recursive: true });
-  for (const name of ["styles.css", "app.js", "icon.svg"]) {
+  for (const name of ["styles.css", "app.js", "icon.svg", "og.jpg"]) {
     await copyFile(join(rootDir, "assets", name), join(targetDir, "assets", name));
   }
 }
@@ -535,21 +536,31 @@ if (bundleFlagIdx !== -1 && process.argv[bundleFlagIdx + 1]) {
   const bundlePath = resolve(process.argv[bundleFlagIdx + 1]);
   const allFiles = await collectFiles(dist);
   const routes = {};
+  const binaryRoutes = {};
   for (const full of allFiles) {
     const rel = relative(dist, full).replaceAll("\\", "/");
     if (rel === ".nojekyll") continue;
-    const content = await readFile(full, "utf8");
     const routeKey = rel === "index.html"
       ? "/"
       : rel.endsWith("/index.html")
         ? `/${rel.slice(0, -"index.html".length)}`
         : `/${rel}`;
-    routes[routeKey] = content;
+    if (/\.(?:jpg|jpeg|png|webp|ico)$/i.test(rel)) {
+      const buf = await readFile(full);
+      binaryRoutes[routeKey] = buf.toString("base64");
+    } else {
+      routes[routeKey] = await readFile(full, "utf8");
+    }
   }
   await mkdir(dirname(bundlePath), { recursive: true });
-  const ts = `// Auto-generated by ../build.mjs — do not edit directly.\nexport const SITE_FILES: Record<string, string> = ${JSON.stringify(routes, null, 2)};\n`;
+  const ts =
+    `// Auto-generated by ../build.mjs — do not edit directly.\n` +
+    `export const SITE_FILES: Record<string, string> = ${JSON.stringify(routes, null, 2)};\n` +
+    `export const SITE_BINARY_FILES: Record<string, string> = ${JSON.stringify(binaryRoutes, null, 2)};\n`;
   await writeFile(bundlePath, ts);
-  console.log(`Generated Cloudflare Worker bundle (${Object.keys(routes).length} routes) -> ${bundlePath}`);
+  console.log(
+    `Generated Cloudflare Worker bundle (${Object.keys(routes).length} text + ${Object.keys(binaryRoutes).length} binary routes) -> ${bundlePath}`,
+  );
 }
 
 console.log(`Built bilingual (zh-CN + en) dayai.vip: 2 homepages + ${projects.length * 2} product pages.`);

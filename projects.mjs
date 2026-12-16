@@ -104,7 +104,7 @@ export const projects = [
     id: "home-ledger",
     name: "房贷现金流",
     navLabel: "房贷现金流",
-    kicker: "买房算月供和余钱",
+    kicker: "买房底气测算 · 算月供和余钱",
     category: "web",
     theme: "light",
     stageClass: "stage-home",
@@ -414,7 +414,7 @@ export const projects = [
     category: "web",
     theme: "light",
     stageClass: "stage-lottery",
-    url: "https://bxfzzti.github.io/team-lottery-web/",
+    url: "https://draw.dayai.vip",
     repo: "team-lottery-web",
     ctaLabel: "开始抽签",
     heroSub: "开会发言、小组抽人，3 秒公平搞定。",
@@ -591,12 +591,14 @@ export const projects = [
 export const forks = [
   {
     name: "Codex Auto Resume",
+    nameEn: "Codex Auto Resume",
     repo: "https://github.com/bxfzzti/codex-auto-resume",
     upstreamName: "progressrdx",
     upstreamUrl: "https://github.com/progressrdx/codex-auto-resume",
   },
   {
     name: "杭州购房知识",
+    nameEn: "Hangzhou Home-Buying Guide",
     repo: "https://github.com/bxfzzti/hangzhou_house_knowledge",
     upstreamName: "houshanren",
     upstreamUrl: "https://github.com/houshanren/hangzhou_house_knowledge",

@@ -8,6 +8,7 @@ const ALLOWED_DAYAI_HOSTS = new Set([
   "speedtest.dayai.vip",
   "resume.dayai.vip",
   "gps.dayai.vip",
+  "draw.dayai.vip",
 ]);
 
 describe("dayai.vip bilingual worker", () => {
@@ -37,6 +38,8 @@ describe("dayai.vip bilingual worker", () => {
     const html = await res.text();
     expect(html).toContain('lang="en"');
     expect(html).toContain("8 practical tools");
+    expect(html).toContain("Hangzhou Home-Buying Guide");
+    expect(html).not.toContain("杭州购房知识");
     expect(html).toContain('href="../"');
   });
 
@@ -76,6 +79,9 @@ describe("dayai.vip bilingual worker", () => {
     expect(css.headers.get("content-type")).toContain("text/css");
     expect(css.headers.get("cache-control")).toContain("immutable");
     expect(handleRequest(new Request("https://dayai.vip/assets/app.js?v=12345678")).headers.get("content-type")).toContain("text/javascript");
+    const ogRes = handleRequest(new Request("https://dayai.vip/assets/og.jpg"));
+    expect(ogRes.status).toBe(200);
+    expect(ogRes.headers.get("content-type")).toBe("image/jpeg");
     expect(handleRequest(new Request("https://dayai.vip/favicon.ico")).headers.get("content-type")).toContain("image/svg+xml");
     expect(handleRequest(new Request("https://dayai.vip/robots.txt")).status).toBe(200);
     expect(handleRequest(new Request("https://dayai.vip/sitemap.xml")).status).toBe(200);

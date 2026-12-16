@@ -1,4 +1,4 @@
-import { SITE_FILES } from "./site-bundle.generated.ts";
+import { SITE_BINARY_FILES, SITE_FILES } from "./site-bundle.generated.ts";
 
 const CANONICAL_HOST = "dayai.vip";
 
@@ -10,6 +10,14 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 const etagMemo = new Map<string, string>();
+const binaryMemo = new Map<string, Uint8Array<ArrayBuffer>>();
+
+function decodeBase64(b64: string): Uint8Array<ArrayBuffer> {
+  const bin = atob(b64);
+  const out = new Uint8Array(new ArrayBuffer(bin.length));
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
 
 export function computeEtag(content: string): string {
   let h1 = 0x811c9dc5;
@@ -48,6 +56,8 @@ function contentTypeFor(route: string): string {
   if (route.endsWith(".css")) return "text/css; charset=utf-8";
   if (route.endsWith(".js")) return "text/javascript; charset=utf-8";
   if (route.endsWith(".svg")) return "image/svg+xml; charset=utf-8";
+  if (route.endsWith(".jpg") || route.endsWith(".jpeg")) return "image/jpeg";
+  if (route.endsWith(".png")) return "image/png";
   if (route.endsWith(".xml")) return "application/xml; charset=utf-8";
   if (route.endsWith(".txt")) return "text/plain; charset=utf-8";
   return "text/html; charset=utf-8";
@@ -57,10 +67,34 @@ function cacheControlFor(route: string, hasVersionQuery: boolean): string {
   if (route.startsWith("/assets/") && hasVersionQuery) {
     return "public, max-age=31536000, immutable";
   }
+  if (route.startsWith("/assets/") && /\.(?:jpg|jpeg|png|svg)$/i.test(route)) {
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
   if (route.startsWith("/assets/")) {
     return "public, max-age=300, must-revalidate";
   }
   return "public, max-age=60, must-revalidate";
+}
+
+function serveBinaryRoute(request: Request, route: string): Response {
+  const b64 = SITE_BINARY_FILES[route];
+  const hasVersionQuery = new URL(request.url).searchParams.has("v");
+  const etag = getEtag(route, b64);
+  const headers: Record<string, string> = {
+    ...SECURITY_HEADERS,
+    "Content-Type": contentTypeFor(route),
+    "Cache-Control": cacheControlFor(route, hasVersionQuery),
+    ETag: etag,
+  };
+  if (matchesIfNoneMatch(request.headers.get("If-None-Match"), etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+  let bytes = binaryMemo.get(route);
+  if (!bytes) {
+    bytes = decodeBase64(b64);
+    binaryMemo.set(route, bytes);
+  }
+  return new Response(request.method === "HEAD" ? null : bytes, { status: 200, headers });
 }
 
 function serveRoute(request: Request, route: string, status = 200): Response {
@@ -114,6 +148,10 @@ export function handleRequest(request: Request): Response {
 
   if (Object.prototype.hasOwnProperty.call(SITE_FILES, pathname)) {
     return serveRoute(request, pathname, 200);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(SITE_BINARY_FILES, pathname)) {
+    return serveBinaryRoute(request, pathname);
   }
 
   if (!pathname.endsWith("/") && Object.prototype.hasOwnProperty.call(SITE_FILES, `${pathname}/`)) {
