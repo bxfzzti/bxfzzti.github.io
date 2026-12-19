@@ -2,6 +2,16 @@ import { SITE_BINARY_FILES, SITE_FILES } from "./site-bundle.generated.ts";
 
 const CANONICAL_HOST = "dayai.vip";
 
+const SHORT_PATH_HOSTS: Record<string, string> = {
+  wifi: "wifi.dayai.vip",
+  net: "net.dayai.vip",
+  speed: "speed.dayai.vip",
+  ping: "ping.dayai.vip",
+  clash: "clash.dayai.vip",
+  test: "test.dayai.vip",
+  speedtest: "speedtest.dayai.vip",
+};
+
 const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -144,6 +154,18 @@ export function handleRequest(request: Request): Response {
   }
   if (pathname === "/favicon.ico") {
     return serveRoute(request, "/assets/icon.svg", 200);
+  }
+
+  const shortMatch = pathname.match(/^\/([a-z]+)(\/.*)?$/i);
+  if (shortMatch) {
+    const key = shortMatch[1].toLowerCase();
+    const targetHost = SHORT_PATH_HOSTS[key];
+    if (targetHost) {
+      const restPath = shortMatch[2] || "/";
+      const dest = new URL(`https://${targetHost}${restPath}`);
+      dest.search = url.search;
+      return Response.redirect(dest.toString(), 301);
+    }
   }
 
   if (Object.prototype.hasOwnProperty.call(SITE_FILES, pathname)) {

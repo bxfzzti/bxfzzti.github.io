@@ -119,6 +119,25 @@ describe("dayai.vip bilingual worker", () => {
     expect(await aboutEn.text()).toContain("About dayai.vip");
   });
 
+  it("redirects short network paths on dayai.vip to their matching short subdomains", () => {
+    const pairs: Array<[string, string]> = [
+      ["https://dayai.vip/wifi", "https://wifi.dayai.vip/"],
+      ["https://dayai.vip/wifi/", "https://wifi.dayai.vip/"],
+      ["https://dayai.vip/wifi/mac.sh", "https://wifi.dayai.vip/mac.sh"],
+      ["https://dayai.vip/net", "https://net.dayai.vip/"],
+      ["https://dayai.vip/speed", "https://speed.dayai.vip/"],
+      ["https://dayai.vip/ping", "https://ping.dayai.vip/"],
+      ["https://dayai.vip/clash", "https://clash.dayai.vip/"],
+      ["https://dayai.vip/test", "https://test.dayai.vip/"],
+      ["https://dayai.vip/speedtest?v=1", "https://speedtest.dayai.vip/?v=1"],
+    ];
+    for (const [src, expected] of pairs) {
+      const res = handleRequest(new Request(src));
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe(expected);
+    }
+  });
+
   it("returns styled 404 for unknown routes and 405 for POST", async () => {
     const notFound = handleRequest(new Request("https://dayai.vip/does-not-exist"));
     expect(notFound.status).toBe(404);
